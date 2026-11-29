@@ -1,0 +1,7 @@
+{"ts": "2026-11-29T20:27:08", "level": "INFO", "msg": "consulta_recibida", "trace_id": "trace-16428e23", "evento": "consulta_recibida", "pregunta_len": 59, "pregunta_huella": "bfc205802fec", "version_prompt": "49656669066a"}
+{"ts": "2026-11-29T20:27:08", "level": "INFO", "msg": "retriever_start", "trace_id": "trace-16428e23", "evento": "retriever_start", "query_len": 59}
+{"ts": "2026-11-29T20:27:09", "level": "INFO", "msg": "retriever_end", "trace_id": "trace-16428e23", "evento": "retriever_end", "n_documentos": 3}
+{"ts": "2026-11-29T20:27:09", "level": "INFO", "msg": "documentos_recuperados", "trace_id": "trace-16428e23", "evento": "documentos_recuperados", "n": 3, "chunk_ids": ["medicamentos_dosis_0", "bilateralidad_1", "regla_misma_hora_0"]}
+{"ts": "2026-11-29T20:27:09", "level": "INFO", "msg": "contexto_filtrado", "trace_id": "trace-16428e23", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
+{"ts": "2026-11-29T20:27:14", "level": "INFO", "msg": "consumo_llm", "trace_id": "trace-16428e23", "evento": "consumo_llm", "input_tokens": 406, "output_tokens": 741, "total_tokens": 1147}
+{"ts": "2026-11-29T20:27:14", "level": "INFO", "msg": "respuesta_generada", "trace_id": "trace-16428e23", "evento": "respuesta_generada", "respuesta_len": 305, "citas_usadas": [1], "citas_invalidas": [], "fuentes": ["medicamentos_dosis.md"]}
