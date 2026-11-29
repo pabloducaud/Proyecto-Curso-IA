@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "consulta": "Cuenta A: 1) Radiografía de tórax 08:10. 2) Rx tórax 08:15. 3) Hemograma 09:00.",
+    "referencia": "Radiografía de tórax y Rx tórax están duplicadas, riesgo alto.",
+    "respuesta": "Existen dos radiografías de tórax duplicadas, lo cual representa un riesgo alto de devolución por parte del pagador.",
+    "precision": 0.2777777777777778,
+    "cobertura": 0.5,
+    "f1": 0.35714285714285715
+  },
+  {
+    "id": 2,
+    "consulta": "Cuenta B: 1) Hemograma 10:00. 2) Hemograma 10:00. 3) Perfil bioquímico 10:05.",
+    "referencia": "Hemograma está duplicado el mismo día a la misma hora, riesgo alto.",
+    "respuesta": "Existe una duplicidad en el hemograma con un riesgo de devolución alto por cobro indebido.",
+    "precision": 0.26666666666666666,
+    "cobertura": 0.3333333333333333,
+    "f1": 0.2962962962962963
+  },
+  {
+    "id": 3,
+    "consulta": "Cuenta C: 1) Hemograma 09:00. 2) Perfil lipídico 09:05. 3) Glicemia 09:10.",
+    "referencia": "No hay prestaciones duplicadas.",
+    "respuesta": "No existen prestaciones duplicadas en esta cuenta, por lo que el riesgo de devolución es nulo.",
+    "precision": 0.1875,
+    "cobertura": 0.75,
+    "f1": 0.3
+  },
+  {
+    "id": 4,
+    "consulta": "Cuenta D: 1) Ecografía abdominal 09:00. 2) Ecografía abdominal 15:00.",
+    "referencia": "Ecografía abdominal se cobró dos veces el mismo día con horas distintas, riesgo medio.",
+    "respuesta": "Las ecografías abdominales están duplicadas y el riesgo de devolución es alto.",
+    "precision": 0.16666666666666666,
+    "cobertura": 0.14285714285714285,
+    "f1": 0.15384615384615383
+  },
+  {
+    "id": 5,
+    "consulta": "Cuenta E: 1) Guantes estériles x2. 2) Guantes estériles x2. 3) Sutura simple.",
+    "referencia": "Guantes estériles aparecen repetidos en dos líneas, riesgo bajo.",
+    "respuesta": "Los guantes estériles presentan duplicidad con un riesgo de devolución alto.",
+    "precision": 0.2727272727272727,
+    "cobertura": 0.3333333333333333,
+    "f1": 0.3
+  },
+  {
+    "id": 6,
+    "consulta": "Cuenta F: 1) Artroscopía de rodilla derecha 11:00. 2) Artroscopía de rodilla izquierda 11:00.",
+    "referencia": "No hay duplicado porque la cirugía es bilateral y se justifica el cobro de ambos lados.",
+    "respuesta": "No existen prestaciones duplicadas al tratarse de lateralidades distintas, por lo que el riesgo de devolución es bajo.",
+    "precision": 0.2222222222222222,
+    "cobertura": 0.25,
+    "f1": 0.23529411764705882
+  },
+  {
+    "id": 7,
+    "consulta": "Cuenta G: 1) Colgajo simple 20:15. 2) Colgajo simple 20:15.",
+    "referencia": "Colgajo simple está duplicado a la misma hora, riesgo alto.",
+    "respuesta": "La prestación \"Colgajo simple\" está duplicada, lo que implica un riesgo alto de devolución por parte de la entidad.",
+    "precision": 0.3157894736842105,
+    "cobertura": 0.6,
+    "f1": 0.41379310344827586
+  },
+  {
+    "id": 8,
+    "consulta": "Cuenta H: 1) Sesión de kinesiología 10:00. 2) Sesión de kinesiología 12:00.",
+    "referencia": "Sesión de kinesiología está duplicada, ocurre dentro de 4 horas, riesgo medio.",
+    "respuesta": "Las sesiones de kinesiología están duplicadas, presentando un riesgo alto de devolución por falta de justificación técnica.",
+    "precision": 0.23529411764705882,
+    "cobertura": 0.3333333333333333,
+    "f1": 0.27586206896551724
+  },
+  {
+    "id": 9,
+    "consulta": "Cuenta I: 1) Sesión de kinesiología 10:00. 2) Sesión de kinesiología 15:00.",
+    "referencia": "No hay duplicado porque las sesiones están separadas por más de 4 horas.",
+    "respuesta": "Existen dos sesiones de kinesiología duplicadas en la misma fecha, por lo cual el riesgo de devolución es alto.",
+    "precision": 0.15789473684210525,
+    "cobertura": 0.23076923076923078,
+    "f1": 0.18749999999999997
+  },
+  {
+    "id": 10,
+    "consulta": "Cuenta J: 1) Día cama 12-03 UCI. 2) Día cama 12-03 UCI.",
+    "referencia": "Día cama está duplicado el mismo día, riesgo alto.",
+    "respuesta": "Existen dos prestaciones duplicadas por el mismo día de UCI con un riesgo de devolución alto.",
+    "precision": 0.3125,
+    "cobertura": 0.5555555555555556,
+    "f1": 0.39999999999999997
+  },
+  {
+    "id": 11,
+    "consulta": "Cuenta K: 1) Tomografía computada de encéfalo 14:00. 2) TAC de cerebro 14:10.",
+    "referencia": "Tomografía de encéfalo y TAC de cerebro son el mismo examen duplicado, riesgo alto.",
+    "respuesta": "Las prestaciones de tomografía computada de encéfalo y cerebro están duplicadas, presentando un riesgo de devolución alto.",
+    "precision": 0.47058823529411764,
+    "cobertura": 0.5714285714285714,
+    "f1": 0.5161290322580646
+  },
+  {
+    "id": 12,
+    "consulta": "Cuenta L: 1) Consulta médica 09:30. 2) Atención médica ambulatoria 09:30.",
+    "referencia": "Consulta médica y atención médica ambulatoria son la misma prestación duplicada, riesgo medio.",
+    "respuesta": "Existe duplicidad entre la consulta médica y la atención ambulatoria, representando un riesgo de devolución alto.",
+    "precision": 0.4375,
+    "cobertura": 0.5384615384615384,
+    "f1": 0.4827586206896552
+  },
+  {
+    "id": 13,
+    "consulta": "Cuenta M: 1) Paracetamol 1 g 08:00. 2) Paracetamol 1 g 14:00.",
+    "referencia": "No hay duplicado porque son dosis distintas en horarios distintos.",
+    "respuesta": "No existen prestaciones duplicadas en esta cuenta, por lo que el riesgo de devolución es nulo.",
+    "precision": 0.125,
+    "cobertura": 0.2,
+    "f1": 0.15384615384615385
+  },
+  {
+    "id": 14,
+    "consulta": "Cuenta N: 1) Electrocardiograma 16:00. 2) Electrocardiograma 16:00. 3) Troponina 16:05.",
+    "referencia": "Electrocardiograma está duplicado a la misma hora, riesgo alto.",
+    "respuesta": "El electrocardiograma está duplicado, lo que representa un riesgo alto de devolución por parte de la entidad pagadora.",
+    "precision": 0.3333333333333333,
+    "cobertura": 0.6666666666666666,
+    "f1": 0.4444444444444444
+  },
+  {
+    "id": 15,
+    "consulta": "Cuenta O: 1) Radiografía de columna 12-03. 2) Radiografía de columna 13-03.",
+    "referencia": "No hay duplicado porque los exámenes son de fechas distintas.",
+    "respuesta": "Las radiografías de columna están duplicadas y el riesgo de devolución es alto por falta de justificación clínica.",
+    "precision": 0.05555555555555555,
+    "cobertura": 0.1,
+    "f1": 0.07142857142857142
+  },
+  {
+    "id": 16,
+    "consulta": "Cuenta P: 1) Anestesia general 08:00. 2) Anestesia general 08:00. 3) Apendicectomía 08:10.",
+    "referencia": "Anestesia general está duplicada en la misma cirugía, riesgo alto.",
+    "respuesta": "La prestación de anestesia general está duplicada, representando un riesgo alto de devolución por glosa administrativa.",
+    "precision": 0.4375,
+    "cobertura": 0.7,
+    "f1": 0.5384615384615384
+  },
+  {
+    "id": 17,
+    "consulta": "Cuenta Q: 1) Uso de pabellón 07:00. 2) Uso de pabellón 07:00.",
+    "referencia": "Uso de pabellón está duplicado en el mismo horario, riesgo alto.",
+    "respuesta": "Las prestaciones de uso de pabellón están duplicadas, presentando un riesgo de devolución alto para la cuenta.",
+    "precision": 0.29411764705882354,
+    "cobertura": 0.45454545454545453,
+    "f1": 0.35714285714285715
+  },
+  {
+    "id": 18,
+    "consulta": "Cuenta R: 1) Radiografía de rodilla derecha 10:00. 2) Radiografía de rodilla izquierda 10:05.",
+    "referencia": "No hay duplicado porque cada radiografía corresponde a una rodilla distinta.",
+    "respuesta": "No existen prestaciones duplicadas en esta cuenta, por lo que el riesgo de devolución es nulo.",
+    "precision": 0.0625,
+    "cobertura": 0.09090909090909091,
+    "f1": 0.07407407407407407
+  },
+  {
+    "id": 19,
+    "consulta": "Cuenta S: 1) Oxígeno suplementario 08:00. 2) Oxígeno suplementario 08:00. 3) Oxígeno suplementario 08:00.",
+    "referencia": "Oxígeno suplementario aparece en tres líneas iguales, riesgo medio.",
+    "respuesta": "Existen dos prestaciones de oxígeno duplicadas con un riesgo de devolución alto por cobro indebido.",
+    "precision": 0.13333333333333333,
+    "cobertura": 0.2222222222222222,
+    "f1": 0.16666666666666669
+  },
+  {
+    "id": 20,
+    "consulta": "Cuenta T: 1) Consulta cardiológica 10:00. 2) Ecocardiograma 10:30. 3) Electrocardiograma 11:00. 4) Hemograma 11:15.",
+    "referencia": "No hay prestaciones duplicadas.",
+    "respuesta": "No se identifican prestaciones duplicadas en la cuenta, por lo que el riesgo de devolución es bajo.",
+    "precision": 0.17647058823529413,
+    "cobertura": 0.75,
+    "f1": 0.2857142857142857
+  }
+]
