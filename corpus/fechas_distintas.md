@@ -1,0 +1,1 @@
+Prestaciones en fechas distintas. Un mismo examen hecho en dos fechas distintas, por ejemplo una radiografía de columna el 12-03 y otra el 13-03, no es un duplicado: son dos controles distintos. La regla de duplicidad compara la fecha antes que el nombre de la prestación. Marcarlos como duplicado es un error frecuente del análisis automático.

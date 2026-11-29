@@ -1,0 +1,1 @@
+Medicamentos con varias dosis al día. Un medicamento que aparece varias veces el mismo día no es un duplicado si cada línea es una dosis administrada en un horario distinto, según la indicación médica. Por ejemplo, "Paracetamol 1 g" a las 08:00 y a las 14:00 son dos dosis válidas. Solo es duplicado si dos líneas tienen el mismo medicamento, la misma dosis y la misma hora.

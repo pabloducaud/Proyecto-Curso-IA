@@ -1,0 +1,1 @@
+Duplicidad de día cama. Cada día de hospitalización se cobra una sola vez por paciente, en un solo servicio. Si la cuenta tiene dos líneas de día cama para la misma fecha (por ejemplo, "Día cama UCI 12-03" repetido), una de ellas es un duplicado de riesgo alto. Cuando el paciente cambia de servicio el mismo día, se cobra solo el día cama del servicio donde pasó la noche.

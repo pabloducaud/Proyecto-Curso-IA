@@ -1,0 +1,1 @@
+Regla de duplicidad por misma prestación y misma hora. Una prestación está duplicada cuando el mismo examen o procedimiento aparece dos o más veces en la cuenta con la misma fecha y la misma hora. Ejemplo: dos líneas de "Hemograma 10:00" en la misma cuenta. Este caso tiene riesgo alto de devolución, porque la aseguradora lo detecta con una revisión simple.

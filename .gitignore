@@ -19,3 +19,5 @@ Thumbs.db
 
 # Logs
 *.log
+# Indice vectorial (se regenera con: python -m src.rag_indexer indexar)
+vectorstore/
