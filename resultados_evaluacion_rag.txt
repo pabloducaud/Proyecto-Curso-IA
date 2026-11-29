@@ -1,0 +1,53 @@
+Fecha: 29-11-2026
+Configuracion: chunk_size=400, chunk_overlap=60, modelo de embeddings=gemini-embedding-001, casos=14
+Columnas: precision  recall  pregunta (recall n/a = pregunta sin respuesta en el corpus)
+
+--- k=3 ---
+0.33  1.00  ¿Qué pasa si el mismo examen aparece dos veces a la misma hora en una cuenta?
+0.33  0.50  ¿Rx tórax y Radiografía de tórax se consideran la misma prestación?
+0.33  1.00  ¿Cuánto tiempo debe pasar entre dos sesiones de fonoaudiología para que no sean duplicado?
+0.33  1.00  ¿Se pueden cobrar dos días cama la misma fecha si el paciente cambió de servicio?
+0.33  1.00  ¿Cuándo un guante o una jeringa repetida se revisa como posible duplicado?
+0.33  1.00  ¿Cuántas anestesias generales se cobran en una misma cirugía?
+0.33  1.00  Si un paciente tuvo dos operaciones distintas el mismo día, ¿puede tener dos pabellones?
+0.33  1.00  ¿Dar paracetamol dos veces en el día es un cobro duplicado?
+0.33  1.00  ¿Una radiografía repetida al día siguiente es un duplicado?
+0.33  1.00  ¿Qué significa que un hallazgo tenga riesgo medio de devolución?
+0.33  1.00  ¿Qué conviene hacer antes de reenviar una cuenta que fue devuelta?
+0.33  1.00  ¿Por qué las aseguradoras rechazan las cuentas médicas?
+0.33  1.00  ¿Quién aprueba la anulación de una prestación duplicada?
+0.00  n/a   ¿Cuál es el horario de atención de la clínica?
+promedio -> precision: 0.310  recall: 0.962
+
+--- k=5 ---
+0.20  1.00  ¿Qué pasa si el mismo examen aparece dos veces a la misma hora en una cuenta?
+0.20  0.50  ¿Rx tórax y Radiografía de tórax se consideran la misma prestación?
+0.20  1.00  ¿Cuánto tiempo debe pasar entre dos sesiones de fonoaudiología para que no sean duplicado?
+0.20  1.00  ¿Se pueden cobrar dos días cama la misma fecha si el paciente cambió de servicio?
+0.20  1.00  ¿Cuándo un guante o una jeringa repetida se revisa como posible duplicado?
+0.20  1.00  ¿Cuántas anestesias generales se cobran en una misma cirugía?
+0.20  1.00  Si un paciente tuvo dos operaciones distintas el mismo día, ¿puede tener dos pabellones?
+0.20  1.00  ¿Dar paracetamol dos veces en el día es un cobro duplicado?
+0.20  1.00  ¿Una radiografía repetida al día siguiente es un duplicado?
+0.20  1.00  ¿Qué significa que un hallazgo tenga riesgo medio de devolución?
+0.20  1.00  ¿Qué conviene hacer antes de reenviar una cuenta que fue devuelta?
+0.20  1.00  ¿Por qué las aseguradoras rechazan las cuentas médicas?
+0.20  1.00  ¿Quién aprueba la anulación de una prestación duplicada?
+0.00  n/a   ¿Cuál es el horario de atención de la clínica?
+promedio -> precision: 0.186  recall: 0.962
+
+Rankings recuperados (top 5):
+¿Qué pasa si el mismo examen aparece dos veces a la misma ho   relevantes=['regla_misma_hora_0']  top5=['regla_misma_hora_0', 'fechas_distintas_0', 'nombres_equivalentes_0', 'ventana_kinesiologia_0', 'bilateralidad_1']
+¿Rx tórax y Radiografía de tórax se consideran la misma pres   relevantes=['nombres_equivalentes_0', 'nombres_equivalentes_1']  top5=['nombres_equivalentes_0', 'fechas_distintas_0', 'bilateralidad_0', 'regla_misma_hora_0', 'bilateralidad_1']
+¿Cuánto tiempo debe pasar entre dos sesiones de fonoaudiolog   relevantes=['ventana_kinesiologia_0']  top5=['ventana_kinesiologia_0', 'ventana_kinesiologia_1', 'fechas_distintas_0', 'bilateralidad_1', 'regla_misma_hora_0']
+¿Se pueden cobrar dos días cama la misma fecha si el pacient   relevantes=['dia_cama_0']  top5=['dia_cama_0', 'ventana_kinesiologia_0', 'pabellon_anestesia_1', 'pabellon_anestesia_0', 'fechas_distintas_0']
+¿Cuándo un guante o una jeringa repetida se revisa como posi   relevantes=['insumos_repetidos_0']  top5=['insumos_repetidos_0', 'medicamentos_dosis_0', 'regla_misma_hora_0', 'fechas_distintas_0', 'niveles_riesgo_0']
+¿Cuántas anestesias generales se cobran en una misma cirugía   relevantes=['pabellon_anestesia_0']  top5=['pabellon_anestesia_0', 'pabellon_anestesia_1', 'bilateralidad_1', 'bilateralidad_0', 'dia_cama_0']
+Si un paciente tuvo dos operaciones distintas el mismo día,    relevantes=['pabellon_anestesia_1']  top5=['pabellon_anestesia_1', 'pabellon_anestesia_0', 'bilateralidad_0', 'dia_cama_0', 'nombres_equivalentes_0']
+¿Dar paracetamol dos veces en el día es un cobro duplicado?    relevantes=['medicamentos_dosis_0']  top5=['medicamentos_dosis_0', 'bilateralidad_1', 'regla_misma_hora_0', 'insumos_repetidos_0', 'ventana_kinesiologia_0']
+¿Una radiografía repetida al día siguiente es un duplicado?    relevantes=['fechas_distintas_0']  top5=['fechas_distintas_0', 'bilateralidad_0', 'bilateralidad_1', 'regla_misma_hora_0', 'ventana_kinesiologia_0']
+¿Qué significa que un hallazgo tenga riesgo medio de devoluc   relevantes=['niveles_riesgo_0']  top5=['niveles_riesgo_0', 'ventana_kinesiologia_1', 'niveles_riesgo_1', 'insumos_repetidos_0', 'regla_misma_hora_0']
+¿Qué conviene hacer antes de reenviar una cuenta que fue dev   relevantes=['causas_devolucion_1']  top5=['causas_devolucion_1', 'causas_devolucion_0', 'insumos_repetidos_0', 'niveles_riesgo_0', 'regla_misma_hora_0']
+¿Por qué las aseguradoras rechazan las cuentas médicas?        relevantes=['causas_devolucion_0']  top5=['causas_devolucion_0', 'causas_devolucion_1', 'niveles_riesgo_0', 'insumos_repetidos_0', 'regla_misma_hora_0']
+¿Quién aprueba la anulación de una prestación duplicada?       relevantes=['anulacion_supervision_0']  top5=['anulacion_supervision_0', 'bilateralidad_1', 'fechas_distintas_0', 'regla_misma_hora_0', 'niveles_riesgo_0']
+¿Cuál es el horario de atención de la clínica?                 relevantes=-  top5=['ventana_kinesiologia_1', 'ventana_kinesiologia_0', 'regla_misma_hora_0', 'pabellon_anestesia_0', 'niveles_riesgo_0']
