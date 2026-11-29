@@ -1,77 +1,58 @@
 from dotenv import load_dotenv
-import os
 from langchain_google_genai import ChatGoogleGenerativeAI #Modelo
-from langchain_core.prompts import PromptTemplate #Plantilla -> Prompt dinámico
-from langchain_core.output_parsers import StrOutputParser #Parsea la respuesta y la transforma en solo textos
-from langchain_core.prompts import ChatPromptTemplate #Plantilla que incluye rol del sistema e instrucción
+from langchain_core.prompts import PromptTemplate #Plantilla -> Prompt dinamico
+from langchain_core.output_parsers import StrOutputParser #Convierte la respuesta del modelo en texto simple
 
-load_dotenv()
+# Caso de mi proyecto: revisar una cuenta medica y avisar si tiene prestaciones duplicadas.
+# Cada paso tiene una sola responsabilidad y usa lo que produjo el paso anterior.
 
-modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash") #temperature= 0-1
-
-plantilla_extraccion = PromptTemplate.from_template("Lee el siguiente texto y devuelve solos sus 3 puntos clave, uno por línea, sin desarrollarlos: \n\n {texto}")
-
-paso_extraccion = plantilla_extraccion | modelo | StrOutputParser()
-
-texto_prueba = (
-    "Los modelos de lenguaje grandes generan texto "
-
-    "prediciendo un token a la vez, basándose en el "
-
-    "texto que ya generaron antes. Cada token puede "
-
-    "ser una palabra completa, parte de una palabra, "
-
-    "o un signo de puntuación. Antes de que el modelo "
-    
-    "genere una respuesta, el texto de entrada se "
-
-    "divide en tokens, un proceso llamado tokenización."
+# Paso 1: leer la cuenta y sacar la lista de prestaciones con su hora.
+plantilla_extraccion = PromptTemplate.from_template(
+    "Lee la siguiente cuenta médica y devuelve solo la lista de prestaciones "
+    "con su hora, una por línea, sin numeración ni comentarios:\n\n{cuenta}"
 )
 
-# puntos = paso_extraccion.invoke(
-#     {"texto": texto_prueba}
-# )
-
-# print(puntos)
-
-plantilla_simplificacion = PromptTemplate.from_template("Reescribe estos puntos en lenguaje simple, sin jerga técnica para alguien sin conocimientos previos: \n\n{puntos}")
-
-paso_simplificacion = plantilla_simplificacion | modelo | StrOutputParser()
-
-# simple = paso_simplificacion.invoke(
-#     {"puntos": puntos}
-# )
-
-# print(simple)
-
-plantilla_formato = PromptTemplate.from_template("Convierte este texto en una lista de viñetas markdown de máximo 3 líneas, sin introducción: \n\n{texto_simple}")
-
-paso_formato = plantilla_formato | modelo | StrOutputParser()
-
-# formato = paso_formato.invoke(
-#     {"texto_simple": simple}
-# )
-
-# print(formato)
-
-#Sintaxis lambda -> lambda argumentos: expresion
-cadena_tres_pasos = (
-    plantilla_extraccion 
-    | modelo 
-    | StrOutputParser() 
-    | (lambda puntos: {"puntos": puntos})
-    | plantilla_simplificacion
-    | modelo
-    | StrOutputParser()
-    | (lambda simple: {"texto_simple": simple})
-    | plantilla_formato
-    | modelo
-    | StrOutputParser() 
+# Paso 2: de esa lista, marcar cuales podrian estar duplicadas y por que.
+plantilla_duplicadas = PromptTemplate.from_template(
+    "De esta lista de prestaciones, indica cuáles podrían estar duplicadas "
+    "(la misma prestación repetida o con otro nombre) y el motivo, una por "
+    "línea. Si no hay ninguna, responde solo: ninguna.\n\n{prestaciones}"
 )
 
-respuesta = cadena_tres_pasos.invoke(
-    {"texto": texto_prueba} #El diccionario que corresponde al primer paso/accion inicial
+# Paso 3: redactar el resumen corto para el auditor, con el nivel de riesgo.
+plantilla_resumen = PromptTemplate.from_template(
+    "Con estos hallazgos, escribe una sola oración para el auditor que diga si "
+    "hay duplicados y el riesgo de devolución (alto, medio o bajo). Si no hay "
+    "duplicados, dilo así:\n\n{hallazgos}"
 )
 
-print(respuesta)
+
+def construir_cadena(modelo):
+    # Recibe el modelo como parametro para poder reemplazarlo por un mock en las pruebas.
+    # Devuelve la chain armada, sin ejecutarla.
+    return (
+        plantilla_extraccion
+        | modelo
+        | StrOutputParser()
+        | (lambda prestaciones: {"prestaciones": prestaciones})
+        | plantilla_duplicadas
+        | modelo
+        | StrOutputParser()
+        | (lambda hallazgos: {"hallazgos": hallazgos})
+        | plantilla_resumen
+        | modelo
+        | StrOutputParser()
+    )
+
+
+if __name__ == "__main__":
+    load_dotenv()
+    modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash")
+    cadena = construir_cadena(modelo)
+
+    cuenta = (
+        "Cuenta A: 1) Radiografía de tórax 08:10. "
+        "2) Rx tórax 08:15. 3) Hemograma 09:00."
+    )
+    resultado = cadena.invoke({"cuenta": cuenta})
+    print(resultado)
