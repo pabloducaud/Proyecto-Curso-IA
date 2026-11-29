@@ -2,7 +2,7 @@ import time
 import random
 from typing import Callable, Any
 
-from src.consumir_gemini import armar_peticion, extraer_texto, enviar_peticion
+from .consumir_gemini import armar_peticion, extraer_texto, enviar_peticion
 
 #def con_reintento(): función, intentos, espera_segundos. Valor de retorno: CUALQUIERA
     #iterar la cantidad de intentos
