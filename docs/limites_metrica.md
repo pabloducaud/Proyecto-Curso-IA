@@ -17,7 +17,7 @@ Esto no es un problema del código de la métrica: es lo que corresponde a una m
 
 ## Muestra revisada
 
-20 respuestas generadas con `gemini-3.1-flash-lite` el 2026-11-29 (el modelo del proyecto, `gemini-3.6-flash`, estaba saturado ese día). F1 promedio: 0.30. Se revisaron a mano 10 casos: los 5 con F1 más bajo (casos 15, 18, 4, 13 y 19) y los 5 con F1 más alto (casos 7, 14, 12, 11 y 16), con una rúbrica de corrección factual, completitud y contradicción, y una nota por caso en `docs/revision_manual.json`. Las cuentas y las referencias son ficticias y las escribí yo; otras referencias darían otros números.
+20 respuestas generadas con `gemini-3.1-flash-lite` el 29-11-2026 (el modelo del proyecto, `gemini-3.6-flash`, estaba saturado ese día). F1 promedio: 0.30. Se revisaron a mano 10 casos: los 5 con F1 más bajo (casos 15, 18, 4, 13 y 19) y los 5 con F1 más alto (casos 7, 14, 12, 11 y 16), con una rúbrica de corrección factual, completitud y contradicción, y una nota por caso en `docs/revision_manual.json`. Las cuentas y las referencias son ficticias y las escribí yo; otras referencias darían otros números.
 
 ## Recomendación de uso
 

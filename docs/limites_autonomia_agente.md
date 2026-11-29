@@ -28,7 +28,7 @@ Cada ejecución agrega una línea a `trazas_agente.jsonl` con la entrada, las he
   - La misma herramienta repetida seguida con argumentos parecidos (el agente no avanza).
   - Una respuesta final que afirme algo que ninguna observación devolvió (por ejemplo, decir que anuló cuando la observación dice "NO aprobada").
 
-### Trazas reales registradas (2026-11-29)
+### Trazas reales registradas (29-11-2026)
 
 | # | Sesión | Herramientas | Resultado |
 |---|---|---|---|
