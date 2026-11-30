@@ -1,9 +1,10 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Mido la consistencia de mis prompts al detectar duplicidades en cuentas medicas, repitiendo cada caso.
 import json
 import time
 from prompts.banco import BANCO_DE_PROMPT
 from consumir_gemini import armar_peticion, enviar_peticion, extraer_texto, parsear_respuesta_json
 
-#Es generico, se usa para recorrer mi banco de prompt que son los propios de mi miniaplicación.
+#Es generico, se usa para recorrer mi banco de prompt que son los propios de mi miniaplicacion.
 
 registro = {}
 
@@ -25,7 +26,7 @@ try:
             time.sleep(1)  # Pausa de 1 segundo entre intentos
         print(f"{prompt['nombre']}: {exitos}/{intentos} respuestas exitosas")
         registro[prompt["nombre"]] = {"exitos": exitos, "intentos": intentos}
-    #Tengo el try diferente al del curso para envolver toda la petición (armar, enviar, extraer y parsear) y atrapar tanto ValueError como RuntimeError, por el error 503 que me daba y no guardaba resultados.
+    #Tengo el try diferente al del curso para envolver toda la peticion (armar, enviar, extraer y parsear) y atrapar tanto ValueError como RuntimeError, por el error 503 que me daba y no guardaba resultados.
     with open("prompts/registro_resultados.json", "w", encoding="utf-8") as archivo:
         json.dump(registro, archivo, indent=2, ensure_ascii=False)
 

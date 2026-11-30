@@ -1,10 +1,11 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Comparo texto crudo y procesado en las respuestas de mi detector de duplicidad en cuentas medicas.
 import json
 from pathlib import Path
 
 from .pipeline_limpieza import procesar_texto
 
-# Compara la coincidencia de palabras sobre texto crudo y sobre texto procesado.
-# Usa las respuestas reales que precision.py ya genero con consultar_modelo
+# Comparo la coincidencia de palabras sobre texto crudo y sobre texto procesado.
+# Uso las respuestas reales que precision.py ya genero con consultar_modelo
 # y guardo en resultados_metricas.json (asi no gasto cuota otra vez).
 
 

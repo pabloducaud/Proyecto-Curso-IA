@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Comparo modelos de Gemini para mi detector de duplicidad de prestaciones en cuentas medicas.
 import consumir_gemini
 import time
 
@@ -18,7 +19,7 @@ def evaluar_modelo(nombre_modelo, pregunta, precio_entrada, precio_salida, repet
     for i in range(1, repeticiones + 1):
         print(f"\n--- Intento {i} de {repeticiones} ({nombre_modelo}) ---")
         
-        # 1. Armar petición (puedes pasar el modelo si tu función lo requiere)
+        # 1. Armar peticion (paso el modelo si mi funcion lo requiere)
         url, body = consumir_gemini.armar_peticion(nombre_modelo, pregunta, system_instruction) 
 
         # 2. Medir latencia
@@ -36,7 +37,7 @@ def evaluar_modelo(nombre_modelo, pregunta, precio_entrada, precio_salida, repet
         # 4. Extraer respuesta
         respuesta = consumir_gemini.extraer_texto(datos)
         
-        # 5. Imprimir resultados de la petición actual
+        # 5. Imprimir resultados de la peticion actual
         print(f"Latencia:  {latencia:.2f} segundos")
         print(f"Costo:     ${costo:.6f} USD")
         print(f"Respuesta: {respuesta}")
@@ -83,5 +84,5 @@ for config in modelos:
         )
     except (ValueError, RuntimeError) as error:
         print(f"No se pudo evaluar el modelo {config['nombre']}: {error}")
-#Ejecute solo 2 repeticiones por modelo, por limitación de la capa gratuita de Gemini.
-#Envolví la evaluación de cada modelo en un try/except por que me daba mucho error 503, asi al menos guardo ese resultado.
+#Ejecuto solo 2 repeticiones por modelo, por limitacion de la capa gratuita de Gemini.
+#Envuelvo la evaluacion de cada modelo en un try/except por que me daba mucho error 503, asi al menos guardo ese resultado.

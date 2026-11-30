@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de mi cadena de tres pasos para detectar duplicidades en cuentas medicas.
 from unittest.mock import MagicMock
 from langchain_core.messages import AIMessage
 from src.cadena_tres_pasos import construir_cadena

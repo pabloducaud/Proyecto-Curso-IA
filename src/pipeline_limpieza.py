@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Limpieza de texto para evaluar las respuestas de mi detector de duplicidad en cuentas medicas.
 import re
 from collections import Counter
 

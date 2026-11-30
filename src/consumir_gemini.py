@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Conexion a Gemini de mi detector de duplicidad de prestaciones en cuentas medicas.
 import os
 import requests
 from dotenv import load_dotenv
@@ -14,9 +15,9 @@ MODELO = "gemini-3.6-flash"
 URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 API_KEY = os.getenv("GEMINI_API_KEY")
     
-#Función para crear solicitud
+#Funcion para crear solicitud
 
-def armar_peticion(MODELO, pregunta, system_instruction, response_schema=None): #pregunta = "Confirma la conexión"
+def armar_peticion(MODELO, pregunta, system_instruction, response_schema=None): #pregunta = "Confirma la conexion"
     if not pregunta:
         raise ValueError("La pregunta no puede estar vacía.")
     url = f"{URL_BASE}{MODELO}:generateContent?key={API_KEY}"  #"https://generativelanguage.googleapis.com/v1beta/models/"
@@ -38,7 +39,7 @@ def armar_peticion(MODELO, pregunta, system_instruction, response_schema=None): 
 
 #Armar_peticion_Gemini -> url,body  
 
-#Función envía la petición
+#Funcion envia la peticion
 
 def enviar_peticion(url, body):
 
@@ -69,7 +70,7 @@ def enviar_peticion(url, body):
     except requests.exceptions.JSONDecodeError:
         raise RuntimeError("La respuesta del servicio no llegó en el formato esperado.")
 
-#Función procesa y extrae datos
+#Funcion procesa y extrae datos
 
 def extraer_texto(datos): #Gemini
     try:
@@ -77,7 +78,7 @@ def extraer_texto(datos): #Gemini
     except (KeyError, IndexError):
         raise RuntimeError("La respuesta no recibe el texto generado en el lugar definido.")
 
-def obtener_dato_de_prueba(pregunta): #pregunta = "Confirma la conexión"
+def obtener_dato_de_prueba(pregunta): #pregunta = "Confirma la conexion"
 
     response_schema = {
         "type": "object",
@@ -89,7 +90,7 @@ def obtener_dato_de_prueba(pregunta): #pregunta = "Confirma la conexión"
     }
    
     system_instruction = "Eres un asistente amigable y respondes en máximo 2 palabras."
-    url, body = armar_peticion(MODELO, pregunta, system_instruction, response_schema) #obtenemos url y body para la petición
+    url, body = armar_peticion(MODELO, pregunta, system_instruction, response_schema) #obtenemos url y body para la peticion
     
     inicio = time.perf_counter() #Empezar el contador
 
@@ -140,7 +141,7 @@ def parsear_respuesta_json(texto, claves_requeridas=None):
     texto_limpio = re.sub(r"^```(?:json)?\s*", "", texto_limpio)
     texto_limpio = re.sub(r"\s*```$", "", texto_limpio)
     try:
-        datos = json.loads(texto_limpio) #Lanza una excepción si el texto no es un JSON válido
+        datos = json.loads(texto_limpio) #Lanza una excepcion si el texto no es un JSON valido
     except json.JSONDecodeError:
         raise ValueError("La respuesta del modelo no es un JSON válido.")
 
@@ -150,7 +151,7 @@ def parsear_respuesta_json(texto, claves_requeridas=None):
             raise ValueError(f"La respuesta no tiene la estructura esperada.")
     return datos
 
-if __name__ == "__main__": #Solamente ejecútalo si el archivo en el que estoy está siendo directamente ejecutado. NO LO EJECUTA EN IMPORTS
+if __name__ == "__main__": #Solamente ejecutalo si el archivo en el que estoy esta siendo directamente ejecutado. NO LO EJECUTA EN IMPORTS
     try:
         print(obtener_dato_de_prueba("Confirma en una frase corta que esta conexión funciona"))
     except (ValueError, RuntimeError, TimeoutError) as error:

@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de las herramientas de mi detector de duplicidad en cuentas medicas.
 from src.agente_con_herramientas import (
     buscar_prestaciones_equivalentes,
     calcular_diferencia_horas,

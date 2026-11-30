@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas del registro de latencia y costo de mi detector de duplicidad en cuentas medicas.
 import json
 from unittest.mock import MagicMock, patch
 

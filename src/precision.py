@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Evaluo la precision de mi detector de duplicidad de prestaciones con 20 cuentas medicas ficticias.
 from collections import Counter
 from .pipeline_limpieza import procesar_texto
 from .cliente import consultar_modelo
@@ -170,7 +171,7 @@ def main():
     raiz = Path(__file__).resolve().parents[1]
     ruta_resultados = raiz / "resultados_metricas.json"
 
-    # Recupera las respuestas guardadas en una ejecución anterior.
+    # Recupero las respuestas guardadas en una ejecucion anterior.
     if ruta_resultados.exists():
         with ruta_resultados.open(
             "r",
@@ -180,7 +181,7 @@ def main():
     else:
         resultados = []
 
-    # Identifica los casos ya completados.
+    # Identifico los casos ya completados.
     completados = {
         (caso["consulta"], caso["referencia"])
         for caso in resultados
@@ -190,7 +191,7 @@ def main():
         casos,
         start=1
     ):
-        # Continúa sin repetir las consultas ya guardadas.
+        # Continuo sin repetir las consultas ya guardadas.
         if (consulta, referencia) in completados:
             print("Ya guardada:", consulta)
             continue
@@ -216,7 +217,7 @@ def main():
             **metricas,
         })
 
-        # Guarda inmediatamente después de cada respuesta.
+        # Guardo inmediatamente despues de cada respuesta.
         with ruta_resultados.open(
             "w",
             encoding="utf-8"

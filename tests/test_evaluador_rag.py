@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de la evaluacion del RAG de mi detector de duplicidad en cuentas medicas.
 from types import SimpleNamespace
 
 from src import evaluador_rag as ev

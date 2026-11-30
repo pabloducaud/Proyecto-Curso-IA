@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas del cliente de mi detector de duplicidad en cuentas medicas.
 from unittest.mock import patch, Mock
 import pytest
 from src import cliente

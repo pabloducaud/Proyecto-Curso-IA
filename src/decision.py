@@ -1,6 +1,6 @@
 from pathlib import Path
 
-# Metodo de decision de personalizacion (Bloque 30) aplicado a MI proyecto.
+# Decido como personalizar mi detector de duplicidad de prestaciones en cuentas medicas: RAG, PEFT o fine-tuning.
 # Uso (desde la raiz):  python -m src.decision   (Python estandar, no llama a la API)
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ def recomendar_estrategia(respuestas):
         puntos["PEFT"] += 2
 
     maximo = max(puntos.values())
-    # Guardo TODAS las tecnicas con el puntaje maximo: asi un empate queda visible.
+    # Guardo todas las tecnicas con el puntaje maximo: asi un empate queda visible.
     ganadoras = [tecnica for tecnica, p in puntos.items() if p == maximo]
     return puntos, ganadoras
 

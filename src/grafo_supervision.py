@@ -9,7 +9,7 @@ from langgraph.types import Command, interrupt #Pausar y retomar un paso
 
 from .registro_prompts import construir_registro
 
-# Punto de supervision humana (Bloque 32): ninguna version nueva del prompt se activa
+# Punto de supervision humana de mi detector de duplicidad: ninguna version nueva del prompt se activa
 # en produccion sin que una persona la apruebe. Uso (desde la raiz):
 #   python -m src.grafo_supervision              -> prueba los dos caminos (aprobar y rechazar)
 #   python -m src.grafo_supervision interactivo  -> una persona decide escribiendo s o n
@@ -32,7 +32,7 @@ def proponer(estado: EstadoDespliegue):
 
 
 def supervisar(estado: EstadoDespliegue):
-    # Aqui el grafo se DETIENE de verdad: "aplicar" no corre hasta recibir Command(resume=...).
+    # Aqui el grafo se detiene de verdad: "aplicar" no corre hasta recibir Command(resume=...).
     decision = interrupt({
         "motivo": "aprobar nueva version del prompt de auditoria en produccion",
         "huella_propuesta": estado["huella_nueva"],

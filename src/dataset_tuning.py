@@ -1,14 +1,15 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Dataset de tuning de mi detector de duplicidad de prestaciones en cuentas medicas.
 import json
 from collections import Counter
 
 from google.genai import types
 
-# Dataset de tuning (PEFT) para un problema de COMPORTAMIENTO de mi proyecto, no de informacion:
-# en mis 20 respuestas del Bloque 17, 7 (35 %) tenian un nivel de riesgo distinto al esperado,
+# Dataset de tuning (PEFT) para un problema de comportamiento del detector, no de informacion faltante:
+# en mis 20 respuestas de evaluacion, 7 (35 %) tenian un nivel de riesgo distinto al esperado,
 # y en las 7 el modelo respondio "alto". El modelo sabe que es un duplicado; lo que falla es
 # responder siempre con el mismo formato y calibrar el riesgo.
 #
-# Tarea: dada una cuenta corta, devolver SIEMPRE un JSON con tres campos de valores fijos.
+# Tarea: dada una cuenta corta, devolver siempre un JSON con tres campos de valores fijos.
 # Datos 100 % ficticios y distintos de los 20 casos de evaluacion (para no mezclar entrenamiento y prueba).
 # Uso (desde la raiz):  python -m src.dataset_tuning   (no llama a la API ni genera costo)
 
@@ -38,7 +39,7 @@ ejemplos_raw = [
      {"duplicado": True, "regla": "ventana_4h", "riesgo": "medio"}),
     ("Cuenta: 1) Sesión de fonoaudiología 14:00. 2) Sesión de fonoaudiología 17:00.",
      {"duplicado": True, "regla": "ventana_4h", "riesgo": "medio"}),
-    # --- riesgo bajo: insumos repetidos de monto pequeño ---
+    # --- riesgo bajo: insumos repetidos de monto pequeno ---
     ("Cuenta: 1) Jeringa 10 ml x1 12:00. 2) Jeringa 10 ml x1 12:00.",
      {"duplicado": True, "regla": "insumo", "riesgo": "bajo"}),
     ("Cuenta: 1) Gasa estéril x4 16:20. 2) Gasa estéril x4 16:20.",
@@ -131,7 +132,7 @@ if __name__ == "__main__":
     for p in problemas_rotos:
         print(" -", p)
 
-    # El envio real del trabajo de tuning (client.tunings.tune) NO se ejecuta: depende de que mi cuenta
+    # El envio real del trabajo de tuning (client.tunings.tune) no se ejecuta: depende de que mi cuenta
     # tenga el tuning habilitado y puede generar costo. La configuracion que usaria es:
     config = types.CreateTuningJobConfig(
         tuning_mode=types.TuningMode.TUNING_MODE_PEFT_ADAPTER,

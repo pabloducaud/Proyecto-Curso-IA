@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de la limpieza de texto de mi detector de duplicidad en cuentas medicas.
 from src.pipeline_limpieza import procesar_texto
 
 def test_procesar_texto_normaliza_mayusculas_y_puntuacion():

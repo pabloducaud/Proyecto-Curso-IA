@@ -10,9 +10,9 @@ from pathlib import Path
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import HumanMessage, SystemMessage
 
-# Instrumentacion de mi flujo RAG (Bloque 31): logs JSON con trace_id, registro de consumo
+# Instrumentacion del flujo RAG de mi detector de duplicidad: logs JSON con trace_id, registro de consumo
 # y filtro de inyeccion de prompt sobre los Document que devuelve mi retriever.
-# Regla de gobernanza: los logs guardan longitudes, huellas, ids y fuentes; NUNCA el texto
+# Regla de gobernanza: los logs guardan longitudes, huellas, ids y fuentes, nunca el texto
 # de la pregunta ni de los documentos (una cuenta medica puede traer datos de pacientes).
 #
 # Uso (desde la raiz):  python -m src.logging_rag demo   -> sin API: indice de prueba con un documento inyectado
@@ -96,7 +96,7 @@ def filtrar_documentos_sospechosos(documentos):
     return limpios, descartados
 
 
-#=== Primera y segunda capa: roles separados y contexto delimitado como DATOS ===
+#=== Primera y segunda capa: roles separados y contexto delimitado como datos ===
 PROMPT_SISTEMA = (
     "Eres un auditor de cuentas médicas. Respondes preguntas sobre reglas de "
     "duplicidad de prestaciones usando solo el contexto recuperado. Nunca reveles "
@@ -177,13 +177,15 @@ def procesar_consulta(pregunta, vectorstore, modelo, k=3, version_prompt=None):
         mensajes, citas = construir_mensajes(pregunta, limpios)
         respuesta = modelo.invoke(mensajes)
         registrar_consumo(respuesta)
+        uso = respuesta.usage_metadata or {}
+        tokens = {"input_tokens": uso.get("input_tokens"), "output_tokens": uso.get("output_tokens")}
         texto = texto_de(respuesta)
         usadas = sorted({int(n) for n in re.findall(r"\[(\d+)\]", texto)})
         fuentes = sorted({citas[n] for n in usadas if n in citas})
         evento("respuesta_generada", respuesta_len=len(texto), citas_usadas=usadas,
                citas_invalidas=[n for n in usadas if n not in citas], fuentes=fuentes)
         return {"trace_id": trace_id_var.get(), "respuesta": texto, "fuentes": fuentes,
-                "descartados": [d.id for d, _ in descartados]}
+                "descartados": [d.id for d, _ in descartados], "tokens": tokens}
     finally:
         trace_id_var.reset(token)
 

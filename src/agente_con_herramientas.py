@@ -9,12 +9,12 @@ from langchain_classic.agents import (
     create_tool_calling_agent
 )
 from langchain_core.prompts import (
-    ChatPromptTemplate, #Me permite agregar system_instructions y user(human)
+    ChatPromptTemplate, #Me permite agregar mis system_instructions y user(human)
     MessagesPlaceholder, #Me permite agregar un placeholder para los mensajes
 )
 
 # Agente de mi proyecto: ayuda a un auditor a revisar si una cuenta medica tiene prestaciones duplicadas.
-# Estas dos herramientas son de SOLO LECTURA (riesgo bajo): consultan datos, no cambian nada.
+# Estas dos herramientas son de solo lectura (riesgo bajo): consultan datos, no cambian nada.
 # Los datos del catalogo son ficticios.
 
 #=== Catalogo de equivalencias (ficticio) ===
@@ -109,12 +109,12 @@ prompt_agente = ChatPromptTemplate.from_messages([
     (
         "human", "{entrada}"
     ),
-    MessagesPlaceholder("agent_scratchpad") #El espacio donde LangChain va anotando que herramientas llamo y que devolvieron
+    MessagesPlaceholder("agent_scratchpad") #El espacio donde LangChain anota que herramientas llamo mi agente y que devolvieron
 ])
 
 
 def construir_agente(modelo):
-    # Recibe el modelo como parametro para poder probar sin llamar a la API.
+    # Recibo el modelo como parametro para poder probar sin llamar a la API.
     #Agente: modelo, herramientas, prompt
     agente = create_tool_calling_agent(modelo, herramientas, prompt_agente)
 
@@ -132,7 +132,7 @@ if __name__ == "__main__":
     modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash")
     ejecutor_agente = construir_agente(modelo)
 
-    # Dos pruebas manuales: cada entrada deberia disparar una herramienta distinta.
+    # Hago dos pruebas manuales: espero que cada entrada dispare una herramienta distinta.
     casos = [
         ("¿'Rx tórax' y 'Radiografía de tórax' son la misma prestación?", "buscar_prestaciones_equivalentes"),
         ("¿Cuántos minutos hay entre las 10:00 y las 12:00, y entran en la ventana?", "calcular_diferencia_horas"),

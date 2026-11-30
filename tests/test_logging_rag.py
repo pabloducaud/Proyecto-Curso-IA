@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de logging y seguridad del RAG de mi detector de duplicidad en cuentas medicas.
 import json
 import logging
 

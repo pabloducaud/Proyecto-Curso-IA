@@ -1,10 +1,11 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de personalizacion de mi detector de duplicidad en cuentas medicas.
 from google.genai import types
 
 from src import dataset_tuning as ds
 from src import decision as dec
 
 
-# ================= DATASET DE TUNING (Bloque 29) =================
+# ================= DATASET DE TUNING =================
 def test_dataset_tiene_al_menos_10_ejemplos_y_pasa_la_validacion():
     examples = ds.construir_examples(ds.ejemplos_raw)
     assert len(examples) >= 10
@@ -38,7 +39,7 @@ def test_validador_detecta_etiquetas_contradictorias_y_valores_no_permitidos():
     assert any("valor no permitido" in p for p in problemas)
 
 
-# ================= METODO DE DECISION (Bloque 30) =================
+# ================= METODO DE DECISION =================
 def test_metodo_reporta_empates_en_vez_de_esconderlos():
     respuestas = {
         "informacion_cambia_seguido": False, "problema_de_formato_o_tono": True,

@@ -5,3 +5,19 @@
 {"ts": "2026-11-29T20:27:09", "level": "INFO", "msg": "contexto_filtrado", "trace_id": "trace-16428e23", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
 {"ts": "2026-11-29T20:27:14", "level": "INFO", "msg": "consumo_llm", "trace_id": "trace-16428e23", "evento": "consumo_llm", "input_tokens": 406, "output_tokens": 741, "total_tokens": 1147}
 {"ts": "2026-11-29T20:27:14", "level": "INFO", "msg": "respuesta_generada", "trace_id": "trace-16428e23", "evento": "respuesta_generada", "respuesta_len": 305, "citas_usadas": [1], "citas_invalidas": [], "fuentes": ["medicamentos_dosis.md"]}
+{"ts": "2026-11-29T21:19:13", "level": "INFO", "msg": "indice_reutilizado", "trace_id": null, "evento": "indice_reutilizado", "nuevos_o_modificados": 0, "borrados": 0, "sin_cambios": 18, "total_en_indice": 18}
+{"ts": "2026-11-29T21:19:14", "level": "INFO", "msg": "consulta_recibida", "trace_id": "trace-1c8a958b", "evento": "consulta_recibida", "pregunta_len": 59, "pregunta_huella": "bfc205802fec", "version_prompt": "49656669066a"}
+{"ts": "2026-11-29T21:19:14", "level": "INFO", "msg": "retriever_start", "trace_id": "trace-1c8a958b", "evento": "retriever_start", "query_len": 59}
+{"ts": "2026-11-29T21:19:15", "level": "INFO", "msg": "retriever_end", "trace_id": "trace-1c8a958b", "evento": "retriever_end", "n_documentos": 3}
+{"ts": "2026-11-29T21:19:15", "level": "INFO", "msg": "documentos_recuperados", "trace_id": "trace-1c8a958b", "evento": "documentos_recuperados", "n": 3, "chunk_ids": ["medicamentos_dosis_0", "bilateralidad_1", "regla_misma_hora_0"]}
+{"ts": "2026-11-29T21:19:15", "level": "INFO", "msg": "contexto_filtrado", "trace_id": "trace-1c8a958b", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
+{"ts": "2026-11-29T21:19:19", "level": "INFO", "msg": "consumo_llm", "trace_id": "trace-1c8a958b", "evento": "consumo_llm", "input_tokens": 406, "output_tokens": 621, "total_tokens": 1027}
+{"ts": "2026-11-29T21:19:19", "level": "INFO", "msg": "respuesta_generada", "trace_id": "trace-1c8a958b", "evento": "respuesta_generada", "respuesta_len": 247, "citas_usadas": [1], "citas_invalidas": [], "fuentes": ["medicamentos_dosis.md"]}
+{"ts": "2026-11-29T22:00:27", "level": "INFO", "msg": "indice_reutilizado", "trace_id": null, "evento": "indice_reutilizado", "nuevos_o_modificados": 0, "borrados": 0, "sin_cambios": 18, "total_en_indice": 18}
+{"ts": "2026-11-29T22:00:31", "level": "INFO", "msg": "consulta_recibida", "trace_id": "trace-af796de2", "evento": "consulta_recibida", "pregunta_len": 59, "pregunta_huella": "bfc205802fec", "version_prompt": "49656669066a"}
+{"ts": "2026-11-29T22:00:31", "level": "INFO", "msg": "retriever_start", "trace_id": "trace-af796de2", "evento": "retriever_start", "query_len": 59}
+{"ts": "2026-11-29T22:00:32", "level": "INFO", "msg": "retriever_end", "trace_id": "trace-af796de2", "evento": "retriever_end", "n_documentos": 3}
+{"ts": "2026-11-29T22:00:32", "level": "INFO", "msg": "documentos_recuperados", "trace_id": "trace-af796de2", "evento": "documentos_recuperados", "n": 3, "chunk_ids": ["medicamentos_dosis_0", "bilateralidad_1", "regla_misma_hora_0"]}
+{"ts": "2026-11-29T22:00:32", "level": "INFO", "msg": "contexto_filtrado", "trace_id": "trace-af796de2", "evento": "contexto_filtrado", "n_limpios": 3, "n_descartados": 0}
+{"ts": "2026-11-29T22:00:37", "level": "INFO", "msg": "consumo_llm", "trace_id": "trace-af796de2", "evento": "consumo_llm", "input_tokens": 406, "output_tokens": 567, "total_tokens": 973}
+{"ts": "2026-11-29T22:00:37", "level": "INFO", "msg": "respuesta_generada", "trace_id": "trace-af796de2", "evento": "respuesta_generada", "respuesta_len": 390, "citas_usadas": [1], "citas_invalidas": [], "fuentes": ["medicamentos_dosis.md"]}

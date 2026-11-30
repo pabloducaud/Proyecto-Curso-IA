@@ -1,7 +1,7 @@
 from datetime import date
 from pathlib import Path
 
-# Matriz de riesgos de MI sistema (Bloque 32): detector de duplicidad con RAG y agente auditor.
+# Matriz de riesgos de mi detector de duplicidad de prestaciones en cuentas medicas: RAG de reglas y agente auditor.
 # Uso (desde la raiz):  python -m src.matriz_riesgos   (Python estandar, no llama a la API)
 # Genera tambien docs/matriz_riesgos.md, para leerla sin ejecutar codigo.
 
@@ -44,8 +44,8 @@ mis_riesgos = [
      "supervision": "esperar_aprobacion() antes de anular_prestacion_duplicada en src/agente_con_memoria.py; sin respuesta en 60 s se rechaza"},
     {"riesgo": "Datos de pacientes de una cuenta medica expuestos en logs o trazas",
      "probabilidad": 3, "impacto": 5,
-     "evidencia": "trazas_agente.jsonl (Bloque 23) guarda la entrada y la respuesta completas; rag_logs.jsonl (Bloque 31) ya no",
-     "mitigacion": "logging_rag.py registra solo longitudes, huellas, ids y fuentes, verificado por prueba (Bloque 31). Pendiente: aplicar lo mismo a trazas_agente.jsonl",
+     "evidencia": "trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella",
+     "mitigacion": "logging_rag.py y agente_con_memoria.py registran solo longitudes, huellas, ids y fuentes, verificado por prueba (Bloque 31 y Gate 2)",
      "supervision": "Solo el equipo de auditoria lee los logs; guardar contenido completo para un incidente requiere aprobacion de la jefatura"},
     {"riesgo": "Nivel de riesgo de devolucion mal calibrado (sesgo hacia 'alto') que desordena la priorizacion",
      "probabilidad": 4, "impacto": 3,

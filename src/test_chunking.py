@@ -1,4 +1,5 @@
-# Comparo dos estrategias de chunking sobre MI corpus, sin llamar a ninguna API.
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebo el chunking del corpus de mi detector de duplicidad en cuentas medicas.
+# Comparo dos estrategias de chunking sobre el corpus de reglas, sin llamar a ninguna API.
 # Ejecutar desde la raiz del proyecto:  python -m src.test_chunking
 from pathlib import Path
 

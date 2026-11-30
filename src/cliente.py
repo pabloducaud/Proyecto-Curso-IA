@@ -1,12 +1,13 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Cliente de mi detector de duplicidad de prestaciones en cuentas medicas: reintentos, costo y consulta al modelo.
 import time
 import random
 from typing import Callable, Any
 
 from .consumir_gemini import armar_peticion, extraer_texto, enviar_peticion
 
-#def con_reintento(): función, intentos, espera_segundos. Valor de retorno: CUALQUIERA
+#def con_reintento(): funcion, intentos, espera_segundos. Valor de retorno: CUALQUIERA
     #iterar la cantidad de intentos
-        #intentar ejecutar la función
+        #intentar ejecutar la funcion
         #TimeoutError:
             #raise
 
@@ -30,7 +31,7 @@ def con_reintento(
             print(f"Intento {intento} de {intentos} falló por límite de uso/servidor. Reintentando en{espera_con_jitter:.1f}s...")
             time.sleep(espera_con_jitter)
 
-COSTO_POR_1000_TOKENS = 0.002  # referencial, ajusta según el modelo que use
+COSTO_POR_1000_TOKENS = 0.002  # referencial, lo ajusto segun el modelo que uso
 costo_total_sesion = 0
  
 def registrar_costo(respuesta: dict) -> float:
@@ -52,7 +53,7 @@ def consultar_modelo(pregunta: str, system_instruction: str = "") -> str:
     return extraer_texto(respuesta)
 
 
-#Cómo ejecuto esto?
+#Como ejecuto esto?
 if __name__ == "__main__":
 	resultado = consultar_modelo("¿Cuál es la capital de Chile?")
 	print(resultado)

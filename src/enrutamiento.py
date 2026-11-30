@@ -77,7 +77,7 @@ def construir_cadena_con_enrutamiento(
     cadena_devolucion=None,
     cadena_consulta=None,
 ):
-    # Cada ruta que no recibo queda como RunnablePassthrough: en las pruebas solo paso
+    # Cada ruta que no recibo queda como RunnablePassthrough: en mis pruebas solo paso
     # la ruta que quiero verificar.
     cadena_revision = cadena_revision or RunnablePassthrough()
     cadena_devolucion = cadena_devolucion or RunnablePassthrough()
@@ -96,7 +96,7 @@ def construir_cadena_con_enrutamiento(
     )
 
 
-#Fallback: cadena de respaldo. Captura las caidas de mi LLM (RateLimitError, 401, APIConnectionError, respuestas vacias)
+#Fallback: mi cadena de respaldo. Captura las caidas del LLM (RateLimitError, 401, APIConnectionError, respuestas vacias)
 def fallback_con_log(x):
     logger.warning("Cadena principal fallo. Activando respuesta generica, Error: %s",
         x.get("error"))
@@ -114,7 +114,7 @@ def construir_cadena_devolucion_segura(cadena_devolucion):
 
 
 def construir_flujo(modelo):
-    # Arma el flujo completo: clasificacion + tres rutas + fallbacks.
+    # Armo el flujo completo: clasificacion + tres rutas + fallbacks.
     paso_clasificacion = construir_paso_clasificacion(modelo)
     cadena_revision, cadena_devolucion, cadena_consulta = construir_rutas(modelo)
 
@@ -124,7 +124,7 @@ def construir_flujo(modelo):
         cadena_devolucion=construir_cadena_devolucion_segura(cadena_devolucion),
         cadena_consulta=cadena_consulta,
     )
-    # Red de seguridad para toda la cadena.
+    # Pongo una red de seguridad para toda la cadena.
     return cadena.with_fallbacks([respuesta_generica], exception_key="error")
 
 

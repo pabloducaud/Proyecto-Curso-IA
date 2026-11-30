@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Mido latencia y costo del RAG de mi detector de duplicidad en cuentas medicas.
 import json
 import sys
 import time #Latencia

@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Recupero reglas de mi corpus para responder sobre duplicidades en cuentas medicas.
 import re
 import sys
 
@@ -13,7 +14,7 @@ from .rag_indexer import cargar_vectorstore, construir_prompt
 PREGUNTAS = [
     "¿Cuándo dos sesiones de kinesiología del mismo día cuentan como duplicadas?",
     "¿Es duplicado cobrar una radiografía de rodilla derecha y otra de rodilla izquierda?",
-    # Pregunta que el corpus NO cubre: el modelo debe decir que no tiene informacion.
+    # Pregunta que el corpus no cubre: el modelo debe decir que no tiene informacion.
     "¿Cuál es el precio de una resonancia magnética en la clínica?",
 ]
 

@@ -1,16 +1,17 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas iniciales de LangChain para mi proyecto de deteccion de duplicidad en cuentas medicas.
 from dotenv import load_dotenv
 import os
 from langchain_google_genai import ChatGoogleGenerativeAI #Modelo
-from langchain_core.prompts import PromptTemplate #Plantilla -> Prompt dinámico
+from langchain_core.prompts import PromptTemplate #Plantilla -> Prompt dinamico
 from langchain_core.output_parsers import StrOutputParser #Parsea la respuesta y la transforma en solo textos
-from langchain_core.prompts import ChatPromptTemplate #Plantilla que incluye rol del sistema e instrucción
+from langchain_core.prompts import ChatPromptTemplate #Plantilla que incluye rol del sistema e instruccion
 
 load_dotenv()
 
 #api_key = os.getenv("API_KEY_AI")
 #modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash", api_key=api_key)
 modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash")
-#respuesta = modelo.invoke("¿Qué es un token?")
+#respuesta = modelo.invoke("¿Que es un token?")
 #print(respuesta.content)
 
 #f-strings
@@ -19,7 +20,7 @@ plantilla = PromptTemplate.from_template(
 )
 
 #prompt = plantilla.invoke(
-#    {"tema": "tokenización", "area": "procesamiento de texto"}
+#    {"tema": "tokenizacion", "area": "procesamiento de texto"}
 #)
 
 #print(prompt.text)

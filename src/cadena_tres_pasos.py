@@ -28,8 +28,8 @@ plantilla_resumen = PromptTemplate.from_template(
 
 
 def construir_cadena(modelo):
-    # Recibe el modelo como parametro para poder reemplazarlo por un mock en las pruebas.
-    # Devuelve la chain armada, sin ejecutarla.
+    # Recibo el modelo como parametro para poder reemplazarlo por un mock en mis pruebas.
+    # Devuelvo la chain armada, sin ejecutarla.
     return (
         plantilla_extraccion
         | modelo

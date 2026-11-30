@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Reviso a mano las respuestas de mi detector de duplicidad en cuentas medicas.
 import json
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def realizar_revision():
             f"El archivo contiene {len(resultados)}."
         )
 
-    # Selección de la muestra indicada en el bloque 17.
+    # Seleccion de mi muestra de casos de duplicidad para la revision manual.
     peores_casos = sorted(
         resultados,
         key=lambda caso: caso["f1"]
@@ -115,7 +116,7 @@ def realizar_revision():
             "nota": nota,
         })
 
-        # Guarda cada revisión terminada para conservar el avance.
+        # Guardo cada revision terminada para conservar mi avance.
         with ruta_revision.open(
             "w",
             encoding="utf-8"

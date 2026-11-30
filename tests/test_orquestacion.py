@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de orquestacion de mi detector de duplicidad en cuentas medicas.
 from unittest.mock import MagicMock
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda

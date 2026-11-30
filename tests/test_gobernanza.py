@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas de gobernanza de mi detector de duplicidad en cuentas medicas.
 import pytest
 
 from src import grafo_supervision as gs

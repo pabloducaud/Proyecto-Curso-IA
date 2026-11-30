@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Indexo en Chroma las reglas de mi detector de duplicidad de prestaciones en cuentas medicas.
 from pathlib import Path
 
 from dotenv import load_dotenv #importa variables de entorno
@@ -129,7 +130,7 @@ def buscar_similares(vectorstore, pregunta, k=3):
     return resultados
 
 
-#=== Recuperacion con citas (Bloque 26) ===
+#=== Recuperacion con citas ===
 PROMPT_TEMPLATE = """Responde la pregunta usando SOLO el contexto de abajo. Cita la \
 fuente de cada afirmacion con su numero entre corchetes, como [1]. Si el contexto no \
 alcanza para responder, dilo explicitamente en vez de inventar.

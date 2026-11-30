@@ -7,8 +7,8 @@ from pathlib import Path
 from .logging_rag import PLANTILLA_USUARIO, PROMPT_SISTEMA
 from .rag_indexer import PROMPT_TEMPLATE
 
-# Versionado del prompt de mi flujo RAG (Bloque 32). Uso (desde la raiz):  python -m src.registro_prompts
-# Las dos versiones son reales: la del Bloque 26 (src/rag_indexer.py) y la del Bloque 31 (src/logging_rag.py).
+# Versionado del prompt de mi flujo RAG de duplicidad. Uso (desde la raiz):  python -m src.registro_prompts
+# Las dos versiones son reales: la original (src/rag_indexer.py) y la anti-inyeccion (src/logging_rag.py).
 
 RAIZ = Path(__file__).resolve().parents[1]
 RUTA_REGISTRO = RAIZ / "src" / "prompts" / "registro_prompts.json"
@@ -58,13 +58,13 @@ def construir_registro():
     registro = RegistroDePrompts()
     registro.registrar(
         "prompt_rag_auditoria", PROMPT_TEMPLATE, "Pablo Ducaud",
-        "version original (Bloque 26): un solo texto, con citas y regla de no inventar",
+        "version original: un solo texto, con citas y regla de no inventar",
         "gemini-3.6-flash",
     )
     registro.registrar(
         "prompt_rag_auditoria", PROMPT_SISTEMA + "\n\n" + PLANTILLA_USUARIO, "Pablo Ducaud",
         "separa roles system/human, delimita el contexto con etiquetas y agrega instruccion "
-        "anti-inyeccion (Bloque 31)",
+        "anti-inyeccion",
         "gemini-3.6-flash",
     )
     return registro

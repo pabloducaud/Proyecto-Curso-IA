@@ -1,3 +1,4 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Pruebas del agente auditor de mi detector de duplicidad en cuentas medicas.
 import copy
 import json
 import time
@@ -108,7 +109,11 @@ def test_registrar_traza_guarda_una_linea_json_con_la_herramienta_usada(tmp_path
     assert len(lineas) == 1
     assert registro["session_id"] == "sesion_x"
     assert registro["acciones"][0]["herramienta"] == "consultar_cuenta"
-    assert registro["respuesta_final"] == "Respuesta final"
+    assert registro["respuesta_final"]["len"] == len("Respuesta final")
+    # Gobernanza: ningun texto en claro en la traza.
+    assert "Respuesta final" not in lineas[0]
+    assert "Revisa la cuenta" not in lineas[0]
+    assert "CTA-1001" not in lineas[0]
 
 
 def test_registrar_traza_sin_pasos_intermedios_no_falla(tmp_path):

@@ -1,6 +1,6 @@
-#Herramientas Personalizadas
-#Intro a Memoria
-#Supervision humana y trazabilidad
+#Herramientas de mi auditor de duplicidad
+#Memoria de la conversacion
+#Supervision humana y trazabilidad de las anulaciones
 
 import copy
 import json
@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from langchain_core.chat_history import InMemoryChatMessageHistory #Crear el historial en base a la sesion
 from langchain_core.runnables.history import RunnableWithMessageHistory #Encapsular mi agente para que implemente la memoria
 
+from .logging_rag import huella
 from .agente_con_herramientas import (
     buscar_prestaciones_equivalentes,
     calcular_diferencia_horas,
@@ -40,22 +41,29 @@ RUTA_TRAZAS = RAIZ / "trazas_agente.jsonl"
 
 
 #=== Persistencia y Analisis de Trazabilidad ===
+def _resumen(texto) -> dict:
+    """Largo y huella de un texto, sin guardar el texto (puede traer datos de un paciente)."""
+    if not isinstance(texto, str):
+        texto = json.dumps(texto, ensure_ascii=False, sort_keys=True)
+    return {"len": len(texto), "huella": huella(texto)}
+
+
 def registrar_traza(session_id: str, entrada: str, resultado: dict) -> None:
-    """Guarda una interaccion del agente como una linea JSON: que se pregunto,
-    que herramientas se usaron con que argumentos, y la respuesta final."""
+    """Guardo una interaccion del agente como una linea JSON: que herramientas se usaron,
+    y largo y huella de cada texto. Nunca guardo la pregunta, los argumentos ni la respuesta en claro."""
     registro = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "session_id": session_id,
-        "entrada": entrada,
+        "entrada": _resumen(entrada),
         "acciones": [
             {
                 "herramienta": accion.tool,
-                "argumentos": accion.tool_input,
-                "observacion": observacion
+                "argumentos": _resumen(accion.tool_input),
+                "observacion": _resumen(observacion)
             }
             for accion, observacion in resultado.get("intermediate_steps", [])
         ],
-        "respuesta_final": resultado.get("output", "")
+        "respuesta_final": _resumen(resultado.get("output", ""))
     }
 
     with open(RUTA_TRAZAS, "a", encoding="utf-8") as archivo:
@@ -67,8 +75,8 @@ registro_aprobaciones = []
 
 
 def esperar_aprobacion(mensaje: str, tiempo_limite_segundos: float = 60) -> bool:
-    # Espera la respuesta de un humano en un hilo aparte (funciona tambien en Windows).
-    # Si no responde a tiempo, la respuesta por defecto es NO aprobar.
+    # Espero la respuesta de un humano en un hilo aparte (funciona tambien en Windows).
+    # Si no responde a tiempo, asumo que no aprueba.
     cola_respuesta = queue.Queue()
 
     def pedir_entrada():
@@ -83,7 +91,7 @@ def esperar_aprobacion(mensaje: str, tiempo_limite_segundos: float = 60) -> bool
 
     try:
         respuesta = cola_respuesta.get(timeout=tiempo_limite_segundos)
-        # Acepto "s", "si" y "sí"; cualquier otra cosa (incluido Enter vacio) es un rechazo.
+        # Acepto "s", "si" y "si"; cualquier otra cosa (incluido Enter vacio) es un rechazo.
         aprobado = respuesta in ("s", "si", "sí")
         print(f"Respuesta del supervisor: '{respuesta}' -> {'APROBADO' if aprobado else 'RECHAZADO'}")
         return aprobado
@@ -162,10 +170,10 @@ def anular_prestacion_duplicada(numero_cuenta: str, prestacion: str, motivo: str
         f"de la cuenta {numero_cuenta}. Motivo: {motivo}. ¿Aprobar? (s/n): "
     )
 
-    #Congelar el proceso hasta que el supervisor de el visto bueno
+    #Congelo el proceso hasta que el supervisor de el visto bueno
     aprobado = esperar_aprobacion(mensaje)
 
-    #Registrar si se aprobo o rechazo
+    #Registro si se aprobo o se rechazo la anulacion
     registrar_aprobacion(
         herramienta="anular_prestacion_duplicada",
         argumentos={"numero_cuenta": numero_cuenta, "prestacion": prestacion, "motivo": motivo},
@@ -215,7 +223,7 @@ prompt_agente = ChatPromptTemplate.from_messages([
 
 
 def construir_agente_con_memoria(modelo):
-    # Recibe el modelo como parametro para poder probar sin llamar a la API.
+    # Recibo el modelo como parametro para poder probar sin llamar a la API.
     agente = create_tool_calling_agent(modelo, herramientas, prompt_agente)
 
     ejecutor_agente = AgentExecutor(

@@ -1,10 +1,11 @@
+# Proyecto: detector de duplicidad de prestaciones en cuentas medicas. Evaluo la recuperacion de reglas de mi detector de duplicidad en cuentas medicas.
 from datetime import date
 from pathlib import Path
 
 from .rag_indexer import CHUNK_OVERLAP, CHUNK_SIZE, cargar_vectorstore, crear_embeddings
 
 # Evaluacion de la recuperacion de mi RAG: precision y exhaustividad (recall) @k.
-# Los ids relevantes los etiquete leyendo el corpus (corpus/*.md), ANTES de correr el retriever.
+# Los ids relevantes los etiquete leyendo el corpus (corpus/*.md), antes de correr el retriever.
 # Uso (desde la raiz):  python -m src.evaluador_rag
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -37,7 +38,7 @@ casos_evaluacion = [
      "ids_relevantes": {"causas_devolucion_0"}},
     {"pregunta": "¿Quién aprueba la anulación de una prestación duplicada?",
      "ids_relevantes": {"anulacion_supervision_0"}},
-    # El corpus NO responde esta pregunta: no tiene ids relevantes (su recall queda fuera del promedio).
+    # El corpus no responde esta pregunta: no tiene ids relevantes (su recall queda fuera del promedio).
     {"pregunta": "¿Cuál es el horario de atención de la clínica?",
      "ids_relevantes": set()},
 ]
