@@ -154,7 +154,7 @@ class HandlerDeTrazas(BaseCallbackHandler):
         evento("retriever_end", n_documentos=len(documents))
 
 
-def procesar_consulta(pregunta, vectorstore, modelo, k=3, version_prompt=None):
+def procesar_consulta(pregunta, vectorstore, modelo, k=3, version_prompt=None, umbral=None):
     """Una consulta completa. Leyendo solo los logs (mismo trace_id) se puede reconstruir
     que paso: cuantos documentos llegaron, cuales se descartaron y por que, y cuanto costo."""
     token = trace_id_var.set("trace-" + uuid.uuid4().hex[:8])
@@ -162,7 +162,13 @@ def procesar_consulta(pregunta, vectorstore, modelo, k=3, version_prompt=None):
         evento("consulta_recibida", pregunta_len=len(pregunta), pregunta_huella=huella(pregunta),
                version_prompt=version_prompt or huella(PROMPT_SISTEMA))
 
-        retriever = vectorstore.as_retriever(search_kwargs={"k": k})
+        if umbral is None:
+            retriever = vectorstore.as_retriever(search_kwargs={"k": k})
+        else:
+            # con umbral solo llegan fragmentos con relevancia suficiente: lo ajeno al corpus no gasta una llamada al modelo
+            retriever = vectorstore.as_retriever(
+                search_type="similarity_score_threshold", search_kwargs={"k": k, "score_threshold": umbral}
+            )
         documentos = retriever.invoke(pregunta, config={"callbacks": [HandlerDeTrazas()]})
         evento("documentos_recuperados", n=len(documentos), chunk_ids=[d.id for d in documentos])
 

@@ -1,0 +1,50 @@
+# Todos mis errores salen con la misma forma: codigo estable, mensaje legible y, si aplica, la lista de campos.
+import logging
+
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from servicio.logica import IntentoDeInyeccionError
+
+# en el servidor guardo que fallo; al cliente nunca le doy el detalle interno
+logger = logging.getLogger("servicio")
+CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
+
+
+def error(estado, codigo, mensaje, **extra):
+    contenido = {"codigo": codigo, "mensaje": mensaje, **extra}
+    return JSONResponse(status_code=estado, content=contenido)
+
+
+async def error_http(request, exc: StarletteHTTPException):
+    codigo = CODIGOS.get(exc.status_code, f"http_{exc.status_code}")
+    return error(exc.status_code, codigo, str(exc.detail))
+
+
+async def entrada_invalida(request, exc: RequestValidationError):
+    campos = []
+    for e in exc.errors():
+        # loc trae ('body', 'pregunta'); quito la zona y descarto posiciones numericas (cuerpo que no es JSON)
+        partes = [p for p in e["loc"][1:] if isinstance(p, str)]
+        # privacidad: no copio e["input"], porque una consulta podria traer datos de pacientes
+        campos.append({"campo": ".".join(partes) or "cuerpo", "problema": e["msg"]})
+    return error(422, "entrada_invalida", "La peticion no cumple el formato esperado.", campos=campos)
+
+
+async def consulta_bloqueada(request, exc: IntentoDeInyeccionError):
+    # solo registro que hubo un bloqueo, nunca el texto de la pregunta
+    logger.warning("consulta bloqueada por posible inyeccion de prompt en %s", request.url.path)
+    return error(400, "consulta_bloqueada", str(exc))
+
+
+async def error_interno(request, exc: Exception):
+    logger.error("error interno en %s %s: %s", request.method, request.url.path, type(exc).__name__)
+    return error(500, "error_interno", "Ocurrio un error inesperado.")
+
+
+def registrar(app):
+    app.add_exception_handler(RequestValidationError, entrada_invalida)
+    app.add_exception_handler(StarletteHTTPException, error_http)
+    app.add_exception_handler(IntentoDeInyeccionError, consulta_bloqueada)
+    app.add_exception_handler(Exception, error_interno)
