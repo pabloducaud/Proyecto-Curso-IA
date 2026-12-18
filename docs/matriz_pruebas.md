@@ -1,8 +1,8 @@
 # Matriz de Pruebas
 
 Fecha: 18-12-2026
-Huella de la matriz: b54bfad06a32
-Escenarios: 12 de 15 cumplidos
+Huella de la matriz: c901de935c39
+Escenarios: 22 de 24 cumplidos
 
 | ID | Tipo | Escenario | Peticion | Esperado | Cubre | Resultado | Hallazgo |
 |---|---|---|---|---|---|---|---|
@@ -19,5 +19,14 @@ Escenarios: 12 de 15 cumplidos
 | MP-11 | borde | pregunta de 501 caracteres, uno sobre el limite | `POST /consulta {"pregunta": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...` | 422; contiene 'entrada_invalida'; contiene '500' | RF-01 | PASA |  |
 | MP-12 | borde | dia cama con la tilde escrita como signo suelto | `POST /consulta {"pregunta": "¿Se cobra dos veces el día cama en la...` | 200; contiene 'respuesta'; fuentes ['dia_cama.md'] | RF-02 | PASA |  |
 | MP-13 | borde | la palabra dosis con otro sentido | `POST /consulta {"pregunta": "¿Cuál es la dosis de radiación de una ...` | 200; contiene 'No encuentro'; fuentes [] | RF-02, CA-03 | FALLA | limitacion: declarada: la busqueda por palabras del motor simulado no distingue el sentido de dosis; con el indice real no se ha medido este caso |
-| MP-14 | valido | cuenta con dos nombres de la misma prestacion | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 200; contiene 'nivel_riesgo'; contiene 'alto' | RF-04, CA-05 | FALLA | limitacion: declarada: el endpoint /analisis (RF-04, hito H3) aun no esta implementado; el escenario queda en FALLA hasta entregarlo |
-| MP-15 | borde | cuenta de tres prestaciones distintas, sin repeticiones | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 200; contiene '"hallazgos":[]' | RF-04, CA-06 | FALLA | limitacion: declarada: el endpoint /analisis (RF-04, hito H3) aun no esta implementado; el escenario queda en FALLA hasta entregarlo |
+| MP-14 | valido | cuenta con dos nombres de la misma prestacion | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 200; contiene '"hallazgos":[{'; contiene 'nivel_riesgo' | RF-04, CA-05 | PASA | expectativa: CA-05 acepta cualquier nivel (alto, medio o bajo) y yo habia escrito solo 'alto'; niveles_riesgo.md pone los nombres equivalentes en riesgo medio, asi que se corrige lo esperado, no el servicio |
+| MP-15 | borde | cuenta de tres prestaciones distintas, sin repeticiones | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 200; contiene '"hallazgos":[]' | RF-04, CA-06 | PASA |  |
+| MP-16 | valido | misma prestacion, misma fecha y misma hora | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 200; contiene '"nivel_riesgo":"alto"'; contiene 'regla_misma_hora.md' | RF-04 | PASA |  |
+| MP-17 | borde | el mismo examen en dos fechas distintas | `POST /analisis {"prestaciones": [{"nombre": "Radiografía de columna...` | 200; contiene '"hallazgos":[]' | RF-04 | PASA |  |
+| MP-18 | borde | dos sesiones de kinesiologia separadas exactamente por 4 horas | `POST /analisis {"prestaciones": [{"nombre": "Kinesiología", "fecha"...` | 200; contiene '"hallazgos":[]' | RF-04 | PASA |  |
+| MP-19 | borde | dos sesiones de kinesiologia separadas por 3 horas 59 minutos | `POST /analisis {"prestaciones": [{"nombre": "Kinesiología", "fecha"...` | 200; contiene '"nivel_riesgo":"medio"'; contiene 'ventana_kinesiologia.md' | RF-04 | PASA |  |
+| MP-20 | borde | el mismo medicamento en dos horarios distintos | `POST /analisis {"prestaciones": [{"nombre": "Paracetamol 1 g", "fec...` | 200; contiene '"hallazgos":[]' | RF-04 | PASA |  |
+| MP-21 | invalido | cuenta sin prestaciones | `POST /analisis {"prestaciones": []}` | 422; contiene 'entrada_invalida'; contiene 'prestaciones' | RF-04 | PASA |  |
+| MP-22 | invalido | fecha con un formato que no es AAAA-MM-DD | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 422; contiene 'entrada_invalida'; contiene 'fecha' | RF-04 | PASA |  |
+| MP-23 | valido | dos dias cama en la misma fecha, en servicios distintos | `POST /analisis {"prestaciones": [{"nombre": "Día cama UCI", "fecha"...` | 200; contiene '"nivel_riesgo":"alto"'; contiene 'dia_cama.md' | RF-04 | PASA |  |
+| MP-24 | borde | nombres equivalentes que el catalogo no conoce | `POST /analisis {"prestaciones": [{"nombre": "Ecografía abdominal", ...` | 200; contiene '"hallazgos":[{'; contiene 'nombres_equivalentes.md' | RF-04 | FALLA | limitacion: declarada: el catalogo de equivalencias tiene 5 grupos y no conoce este par; ampliarlo no elimina el problema, solo lo mueve |

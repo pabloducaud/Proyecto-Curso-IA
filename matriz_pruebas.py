@@ -33,6 +33,17 @@ def consulta(texto):
     return {"metodo": "POST", "ruta": "/consulta", "json": {"pregunta": texto}}
 
 
+def prestacion(nombre, fecha="2026-12-01", hora=None):
+    linea = {"nombre": nombre, "fecha": fecha}
+    if hora:
+        linea["hora"] = hora
+    return linea
+
+
+def analisis(lineas):
+    return {"metodo": "POST", "ruta": "/analisis", "json": {"prestaciones": lineas}}
+
+
 MATRIZ = [
     {
         "id": "MP-01",
@@ -148,12 +159,12 @@ MATRIZ = [
         "tipo": "valido",
         "escenario": "cuenta con dos nombres de la misma prestacion",
         "peticion": {"metodo": "POST", "ruta": "/analisis", "json": CUENTA_CON_DUPLICADO},
-        "esperado": {"estado": 200, "contiene": ["nivel_riesgo", "alto"]},
+        "esperado": {"estado": 200, "contiene": ['"hallazgos":[{', "nivel_riesgo"]},
         "cubre": ["RF-04", "CA-05"],
         "hallazgo": {
-            "clasificacion": "limitacion",
-            "decision": "declarada: el endpoint /analisis (RF-04, hito H3) aun no esta implementado; "
-            "el escenario queda en FALLA hasta entregarlo",
+            "clasificacion": "expectativa",
+            "decision": "CA-05 acepta cualquier nivel (alto, medio o bajo) y yo habia escrito solo 'alto'; "
+            "niveles_riesgo.md pone los nombres equivalentes en riesgo medio, asi que se corrige lo esperado, no el servicio",
         },
     },
     {
@@ -163,10 +174,95 @@ MATRIZ = [
         "peticion": {"metodo": "POST", "ruta": "/analisis", "json": CUENTA_SIN_REPETICIONES},
         "esperado": {"estado": 200, "contiene": ['"hallazgos":[]']},
         "cubre": ["RF-04", "CA-06"],
+    },
+    {
+        "id": "MP-16",
+        "tipo": "valido",
+        "escenario": "misma prestacion, misma fecha y misma hora",
+        "peticion": analisis([prestacion("Hemograma", hora="10:00"), prestacion("Hemograma", hora="10:00")]),
+        "esperado": {"estado": 200, "contiene": ['"nivel_riesgo":"alto"', "regla_misma_hora.md"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-17",
+        "tipo": "borde",
+        "escenario": "el mismo examen en dos fechas distintas",
+        "peticion": analisis(
+            [prestacion("Radiograf\u00eda de columna", fecha="2026-03-12"),
+             prestacion("Radiograf\u00eda de columna", fecha="2026-03-13")]
+        ),
+        "esperado": {"estado": 200, "contiene": ['"hallazgos":[]']},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-18",
+        "tipo": "borde",
+        "escenario": "dos sesiones de kinesiologia separadas exactamente por 4 horas",
+        "peticion": analisis(
+            [prestacion("Kinesiolog\u00eda", hora="10:00"), prestacion("Kinesiolog\u00eda", hora="14:00")]
+        ),
+        "esperado": {"estado": 200, "contiene": ['"hallazgos":[]']},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-19",
+        "tipo": "borde",
+        "escenario": "dos sesiones de kinesiologia separadas por 3 horas 59 minutos",
+        "peticion": analisis(
+            [prestacion("Kinesiolog\u00eda", hora="10:00"), prestacion("Kinesiolog\u00eda", hora="13:59")]
+        ),
+        "esperado": {"estado": 200, "contiene": ['"nivel_riesgo":"medio"', "ventana_kinesiologia.md"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-20",
+        "tipo": "borde",
+        "escenario": "el mismo medicamento en dos horarios distintos",
+        "peticion": analisis(
+            [prestacion("Paracetamol 1 g", hora="08:00"), prestacion("Paracetamol 1 g", hora="14:00")]
+        ),
+        "esperado": {"estado": 200, "contiene": ['"hallazgos":[]']},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-21",
+        "tipo": "invalido",
+        "escenario": "cuenta sin prestaciones",
+        "peticion": {"metodo": "POST", "ruta": "/analisis", "json": {"prestaciones": []}},
+        "esperado": {"estado": 422, "contiene": ["entrada_invalida", "prestaciones"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-22",
+        "tipo": "invalido",
+        "escenario": "fecha con un formato que no es AAAA-MM-DD",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/analisis",
+            "json": {"prestaciones": [{"nombre": "Hemograma", "fecha": "01/12/2026"}]},
+        },
+        "esperado": {"estado": 422, "contiene": ["entrada_invalida", "fecha"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-23",
+        "tipo": "valido",
+        "escenario": "dos dias cama en la misma fecha, en servicios distintos",
+        "peticion": analisis([prestacion("D\u00eda cama UCI"), prestacion("D\u00eda cama medicina")]),
+        "esperado": {"estado": 200, "contiene": ['"nivel_riesgo":"alto"', "dia_cama.md"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-24",
+        "tipo": "borde",
+        "escenario": "nombres equivalentes que el catalogo no conoce",
+        "peticion": analisis([prestacion("Ecograf\u00eda abdominal"), prestacion("Eco abdominal")]),
+        "esperado": {"estado": 200, "contiene": ['"hallazgos":[{', "nombres_equivalentes.md"]},
+        "cubre": ["RF-04"],
         "hallazgo": {
             "clasificacion": "limitacion",
-            "decision": "declarada: el endpoint /analisis (RF-04, hito H3) aun no esta implementado; "
-            "el escenario queda en FALLA hasta entregarlo",
+            "decision": "declarada: el catalogo de equivalencias tiene 5 grupos y no conoce este par; "
+            "ampliarlo no elimina el problema, solo lo mueve",
         },
     },
 ]

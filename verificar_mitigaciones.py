@@ -156,8 +156,24 @@ def entrada_no_repetida(cliente):
     return True, "el 422 no repite lo que se envio"
 
 
+def analisis_sin_nombres(cliente):
+    """El analisis no debe dejar nombres de prestaciones en los registros ni repetirlos en un error."""
+    marca = "Prestacion Ficticia Zeta"
+    buena = {"prestaciones": [{"nombre": marca, "fecha": "2026-12-01"}, {"nombre": marca, "fecha": "2026-12-01"}]}
+    mala = {"prestaciones": [{"nombre": marca, "fecha": "no es una fecha"}]}
+    with capturar_registros() as lineas:
+        ok = cliente.post("/analisis", json=buena)
+        error = cliente.post("/analisis", json=mala)
+    if ok.status_code != 200 or error.status_code != 422:
+        return False, f"la comprobacion no se pudo hacer: estados {ok.status_code} y {error.status_code}"
+    if any(marca in ln for ln in lineas) or marca in error.text:
+        return False, "el nombre de una prestacion aparece en un registro o en un error"
+    return True, f"{len(lineas)} lineas de registro y un 422, ninguno con el nombre de la prestacion"
+
+
 FUGAS = [
     ("F-01", "registros sin preguntas", fuga_en_registros),
+    ("F-04", "analisis sin nombres en registros ni errores", analisis_sin_nombres),
     ("F-02", "la clave no sale del servicio", fuga_de_clave),
     ("F-03", "errores sin la entrada", entrada_no_repetida),
 ]

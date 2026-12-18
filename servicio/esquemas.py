@@ -1,4 +1,7 @@
 # Contrato de mi servicio: que entra y que sale. Aqui no hay logica, solo modelos con su documentacion.
+from datetime import date, time
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -30,3 +33,33 @@ class ErrorRespuesta(BaseModel):
     codigo: str = Field(description="Codigo estable del error, pensado para comparar desde un programa.")
     mensaje: str = Field(description="Explicacion legible del error.")
     campos: list[CampoInvalido] | None = Field(default=None, description="Detalle por campo, si aplica.")
+
+
+# ---- Analisis de una cuenta medica (RF-04) ----
+class Prestacion(BaseModel):
+    # extra="forbid": un campo mal escrito (por ejemplo "horas") se rechaza en vez de ignorarse sin aviso
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    nombre: str = Field(min_length=2, max_length=120, description="Nombre de la prestacion como figura en la cuenta.")
+    fecha: date = Field(description="Fecha en que se cobro, formato AAAA-MM-DD.", examples=["2026-12-01"])
+    hora: time | None = Field(default=None, description="Hora de la prestacion, formato HH:MM. Si falta, solo se compara la fecha.")
+    cantidad: int = Field(default=1, ge=1, le=1000, description="Cantidad cobrada en la linea.")
+
+
+class Cuenta(BaseModel):
+    prestaciones: list[Prestacion] = Field(
+        min_length=1,
+        max_length=200,
+        description="Lineas de la cuenta, de 1 a 200. En los hallazgos cada linea se nombra por su posicion, desde 1.",
+    )
+
+
+class Hallazgo(BaseModel):
+    items: list[int] = Field(description="Posiciones (desde 1) de las lineas involucradas.")
+    nivel_riesgo: Literal["alto", "medio", "bajo"] = Field(description="Riesgo de devolucion de la cuenta.")
+    motivo: str = Field(description="Por que se considera una posible duplicidad.")
+    regla: str = Field(description="Documento de reglas en que se apoya el hallazgo.")
+
+
+class RespuestaAnalisis(BaseModel):
+    prestaciones: int = Field(description="Cantidad de lineas analizadas.")
+    hallazgos: list[Hallazgo] = Field(description="Posibles duplicidades, las de riesgo alto primero; vacia si no hay.")

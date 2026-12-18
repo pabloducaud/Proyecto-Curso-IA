@@ -7,7 +7,7 @@
 import logging
 import os
 
-from servicio import cadena
+from servicio import analisis, cadena
 from servicio.seguridad import validar_pregunta
 
 logger = logging.getLogger("servicio")
@@ -57,6 +57,11 @@ def precalentar():
         _obtener_motor_real()
     except Exception as error:
         logger.warning("no se pudo precalentar el motor real: %s", type(error).__name__)
+
+
+def analizar_cuenta(prestaciones):
+    """RF-04: devuelvo (cantidad de lineas, hallazgos). Es un motor de reglas: no usa modelo ni clave."""
+    return analisis.analizar(prestaciones)
 
 
 def responder(pregunta):

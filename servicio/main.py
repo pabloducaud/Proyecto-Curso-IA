@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from servicio import config, logica
 from servicio.errores import registrar
-from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
+from servicio.esquemas import Consulta, Cuenta, ErrorRespuesta, Respuesta, RespuestaAnalisis
 
 
 @asynccontextmanager
@@ -55,3 +55,19 @@ def consultar(consulta: Consulta):
     """
     texto, fuentes = logica.responder(consulta.pregunta)
     return Respuesta(respuesta=texto, fuentes=fuentes)
+
+
+@app.post(
+    "/analisis",
+    response_model=RespuestaAnalisis,
+    tags=["analisis"],
+    summary="Analizar una cuenta medica",
+    responses={422: {"model": ErrorRespuesta, "description": "Entrada invalida."}},
+)
+def analizar(cuenta: Cuenta):
+    """Recibe las prestaciones de una cuenta y devuelve los hallazgos de posible duplicidad.
+    Cada hallazgo trae las lineas involucradas, su nivel de riesgo (alto, medio o bajo) y la regla en que se apoya.
+    Si no hay sospechas, la lista de hallazgos va vacia. Es un analisis de reglas: prioriza la revision, no anula nada.
+    """
+    cantidad, hallazgos = logica.analizar_cuenta(cuenta.prestaciones)
+    return RespuestaAnalisis(prestaciones=cantidad, hallazgos=hallazgos)
