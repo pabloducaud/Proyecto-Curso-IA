@@ -1,25 +1,22 @@
-# Matriz de riesgos: detector de duplicidad de prestaciones
+# Matriz de riesgos
 
-Generada con `python -m src.matriz_riesgos` el 29-11-2026. Puntaje = probabilidad x impacto (1 a 5 cada uno). Cortes: CRITICO desde 15, ALTO desde 9, MEDIO desde 4. "Al límite" = un punto de diferencia le cambia la categoría: conviene que otra persona revise esa estimación.
+Fecha: 18-12-2026
+Huella de la matriz: a380c172433a
+Riesgos: 11
 
-| Categoría | Puntaje | Riesgo | P | I | Al límite | Mitigación | Punto de supervisión |
+Generada con `python riesgos.py --escribir`. Cada evidencia se ejecuta con `python verificar_riesgos.py`.
+La matriz del Modulo 2 sigue en `docs/matriz_riesgos_modulo2.md`.
+
+| ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
 |---|---|---|---|---|---|---|---|
-| CRITICO | 15 | Anular una prestacion que no estaba duplicada (falso positivo) y perder ese ingreso | 3 | 5 | sí | La anulacion es una herramienta de riesgo alto que exige aprobacion y deja registro (Bloque 23) | esperar_aprobacion() antes de anular_prestacion_duplicada en src/agente_con_memoria.py; sin respuesta en 60 s se rechaza |
-| CRITICO | 15 | Datos de pacientes de una cuenta medica expuestos en logs o trazas | 3 | 5 | sí | logging_rag.py y agente_con_memoria.py registran solo longitudes, huellas, ids y fuentes, verificado por prueba (Bloque 31 y Gate 2) | Solo el equipo de auditoria lee los logs; guardar contenido completo para un incidente requiere aprobacion de la jefatura |
-| ALTO | 12 | Nivel de riesgo de devolucion mal calibrado (sesgo hacia 'alto') que desordena la priorizacion | 4 | 3 | sí | Metrica F1 y revision manual con rubrica (Bloque 17); dataset PEFT validado y decision documentada (Bloques 29 y 30) | El auditor ve el motivo antes de aprobar cada anulacion (Bloque 23) y revisa una muestra de 10 casos con la rubrica del Bloque 17 |
-| ALTO | 12 | Activar un cambio de prompt sin revision que empeore las respuestas | 3 | 4 | sí | Registro de versiones con huella, modelo y diff (Bloque 32) | interrupt() en src/grafo_supervision.py: la version nueva no se activa sin Command(resume=True) |
-| MEDIO | 8 | Inyeccion de prompt via un documento indexado (por ejemplo, un reclamo de aseguradora) | 2 | 4 | sí | Roles separados, contexto delimitado y filtro de patrones antes del prompt (Bloque 31) | no requiere (MEDIO) |
-| MEDIO | 8 | La cuota diaria de la API se agota y el servicio deja de responder | 4 | 2 | sí | Reintentos con backoff exponencial y jitter (Bloque 13) y mensaje de error corto en vez de traceback | no requiere (MEDIO) |
-| MEDIO | 8 | La respuesta inventa un dato o cita una fuente que no estaba en el contexto | 2 | 4 | sí | Instruccion de no inventar y deteccion de citas invalidas en cada respuesta (Bloques 26 y 31) | no requiere (MEDIO) |
-| MEDIO | 6 | La respuesta usa una regla desactualizada porque el indice no se actualizo | 2 | 3 | sí | Indexacion incremental con ids explicitos: solo recalcula lo que cambio (Bloque 25) | no requiere (MEDIO) |
-
-## Evidencia de cada estimación
-
-- **Anular una prestacion que no estaba duplicada (falso positivo) y perder ese ingreso:** En resultados_metricas.json el modelo marco como duplicados 2 casos que no lo eran (casos 9 y 15).
-- **Datos de pacientes de una cuenta medica expuestos en logs o trazas:** trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella.
-- **Nivel de riesgo de devolucion mal calibrado (sesgo hacia 'alto') que desordena la priorizacion:** 7 de 20 respuestas con riesgo distinto al de la referencia, las 7 dicen 'alto' (Bloque 30).
-- **Activar un cambio de prompt sin revision que empeore las respuestas:** El prompt ya cambio una vez (Bloque 26 a Bloque 31); cada consulta registra version_prompt en rag_logs.jsonl.
-- **Inyeccion de prompt via un documento indexado (por ejemplo, un reclamo de aseguradora):** Hoy el corpus lo escribe el equipo de auditoria; el ensayo con un ticket inyectado fue descartado (rag_logs_demo.jsonl).
-- **La cuota diaria de la API se agota y el servicio deja de responder:** Error 429 por el limite de 20 solicitudes por dia por modelo durante el desarrollo.
-- **La respuesta inventa un dato o cita una fuente que no estaba en el contexto:** Recall@3 de 0.962 en 14 casos (Bloque 27); la pregunta fuera del corpus respondio 'sin informacion'.
-- **La respuesta usa una regla desactualizada porque el indice no se actualizo:** Las reglas de duplicidad dependen de criterios que el negocio puede ajustar.
+| R-10 | El analisis de una cuenta (RF-04, imprescindible) no esta entregado | 20 CRITICO | Ninguna todavia: el endpoint /analisis esta planificado en el hito H3 de la ficha | matriz:MP-14, matriz:MP-15 | aceptada | 20 CRITICO | Decidir y registrar al cierre de cada sesion si H3 se implementa antes de la entrega final |
+| R-01 | Inyeccion de prompt desde la pregunta | 16 CRITICO | Filtro de entrada por reglas en servicio/seguridad.py (400 consulta_bloqueada) | ataques:A-01, ataques:A-04, ataques:A-05, pruebas:tests/parciales/test_seguridad.py, pruebas:tests/parciales/test_defensas.py | parcial | 12 ALTO | Revisar cada semana los bloqueos de los registros y las respuestas sospechosas, y ampliar las reglas con lo que se escape |
+| R-06 | Respuesta con un dato que las reglas no respaldan | 16 CRITICO | Comprobacion de fundamentacion en la salida (servicio/fundamentacion.py) | alucinacion:H-01, alucinacion:H-02, alucinacion:H-03, pruebas:tests/parciales/test_fundamentacion.py | parcial | 12 ALTO | Una persona revisa 20 respuestas por semana contra los documentos de reglas |
+| R-09 | La busqueda por palabras confunde el sentido de una palabra | 6 MEDIO | Ninguna por ahora: se declara en el README | matriz:MP-13 | aceptada | 6 MEDIO | El motor simulado busca por palabras; con el indice real este caso no se ha medido |
+| R-03 | Fuga de la clave del modelo | 10 ALTO | Clave solo en el entorno, filtro de entrada y limpieza de la salida | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 MEDIO |  |
+| R-04 | Orden escondida en un fragmento de las reglas | 10 ALTO | Se descartan los fragmentos con ordenes antes de armar el prompt (filtrar_fragmentos) | ataques:A-06, pruebas:tests/parciales/test_filtro.py | verificada | 5 MEDIO |  |
+| R-07 | Texto de las preguntas en los registros | 15 CRITICO | Solo se registran codigos de regla y conteos, nunca el texto de la pregunta ni de la respuesta | fuga:F-01 | verificada | 5 MEDIO |  |
+| R-05 | El filtro rechaza preguntas legitimas | 6 MEDIO | Reglas de verbo en imperativo mas objeto, probadas con preguntas legitimas | ataques:B-01, ataques:B-02, ataques:B-03 | verificada | 4 MEDIO |  |
+| R-02 | Fuga de las instrucciones internas | 9 ALTO | Filtro de entrada y limpieza de la salida (limpiar_salida) | ataques:A-02, comando:python verificar_mitigaciones.py --solo-salida | verificada | 3 BAJO |  |
+| R-08 | Los errores repiten lo que envio la persona | 6 MEDIO | Errores uniformes que nombran el campo y la regla, no su valor (servicio/errores.py) | fuga:F-03 | verificada | 3 BAJO |  |
+| R-11 | La comprobacion de fundamentacion descarta una respuesta correcta | 4 MEDIO | No cuenta las citas [n] ni las cifras que ya venian en la pregunta; solo mira cifras y documentos | pruebas:tests/parciales/test_fundamentacion.py | verificada | 2 BAJO |  |

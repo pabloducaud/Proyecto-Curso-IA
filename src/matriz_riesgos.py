@@ -6,7 +6,8 @@ from pathlib import Path
 # Genera tambien docs/matriz_riesgos.md, para leerla sin ejecutar codigo.
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_DOCUMENTO = RAIZ / "docs" / "matriz_riesgos.md"
+# Desde el Bloque 43 la matriz vigente es riesgos.py (docs/matriz_riesgos.md); esta queda como la del Modulo 2
+RUTA_DOCUMENTO = RAIZ / "docs" / "matriz_riesgos_modulo2.md"
 
 
 def puntaje_riesgo(probabilidad, impacto):

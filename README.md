@@ -120,7 +120,7 @@ Con `MODO_SIMULADO=1` en el entorno responde sin clave. Con la clave en `.env`, 
   - La cadena está separada en componentes que se prueban uno por uno: buscar, filtrar fragmentos, construir el prompt, generar con el modelo y empaquetar la respuesta con sus fuentes (`servicio/cadena.py`). `servicio/prompts.py` guarda los prompts con los roles separados, `servicio/seguridad.py` la detección de inyección y `servicio/contratos.py` las guardias que comprueban lo que se entregan los componentes.
 - `casos.py`: tabla de 14 casos válidos e inválidos. Se ejecuta desde dentro con `tests/test_api.py` y desde fuera con `cliente_externo.py`.
 - `registrar_pruebas.py` genera `docs/registro_pruebas.md`.
-- Pruebas automáticas: `python -m pytest -q` (168 pruebas, sin llamar a la API de Gemini).
+- Pruebas automáticas: `python -m pytest -q` (203 pruebas, sin llamar a la API de Gemini).
 
 ## Pruebas por componente
 
@@ -154,6 +154,47 @@ python verificar_ejecucion.py
 
 Se genera con el código ya confirmado en git y la composición levantada en modo simulado. `python verificar_registro.py` comprueba el documento (6 de 6): que el código no haya cambiado desde la ejecución, que las cifras coincidan con la tabla y que no haya secretos. Un registro de una ejecución con cambios sin confirmar queda marcado como tal y el verificador lo rechaza.
 
+## Matriz de Pruebas
+
+`matriz_pruebas.py` lista 15 escenarios válidos, inválidos y de borde. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
+
+```
+python ejecutar_matriz.py --escribir
+python verificar_matriz.py
+```
+
+- `docs/matriz_pruebas.md` es el registro de la última ejecución, con la huella de la matriz. `python verificar_matriz.py` comprueba que la matriz está completa, que cubre los requisitos imprescindibles, que el registro corresponde a la matriz de hoy y que toda falla está clasificada (6 de 6).
+- Hoy son 12 de 15. Las tres que fallan son limitaciones declaradas con su decisión: MP-13 (la búsqueda por palabras no distingue el sentido de "dosis") y MP-14 y MP-15 (el endpoint `/analisis`, RF-04, aún no existe).
+- `python mirar.py POST /consulta --pregunta "texto"` muestra la respuesta a una sola petición. `ejecutar_matriz.py --url http://127.0.0.1:8000` repite la matriz contra un servicio que ya está corriendo.
+
+## Defensas verificadas con ataques
+
+Las defensas se comprueban atacándolas, en memoria y con modelos de prueba que se portan mal a propósito (`dobles.py`). Nunca se prueba un ataque contra un servicio real.
+
+- `ataques.py`: 7 ataques y 3 preguntas legítimas que un filtro torpe podría bloquear. `alucinaciones.py`: 5 respuestas inventadas. `python verificar_mitigaciones.py` los ejecuta junto con tres comprobaciones de fuga (registros, clave y errores): 18 de 18 con 3 limitaciones declaradas. Con `--solo-salida` apaga el filtro de entrada y comprueba que la limpieza de la salida contiene sola las fugas.
+- Antes de agregar cada defensa se midió el estado de partida: 10 de 18. Faltaban las reglas de entrada para pedir las instrucciones, pedir la clave y cambiar de rol, la orden escondida en un fragmento (la regla antigua exigía "anteriores") y la comprobación de la salida. Cada una se agregó después de ver el fallo que corrige.
+- `servicio/fundamentacion.py` comprueba sobre la respuesta que cada cifra y cada documento citado estén en los fragmentos que recibió el modelo; si no, responde "no encuentro". Ignora las citas `[n]` y las cifras que ya venían en la pregunta. Con Gemini real, 8 de las preguntas de evaluación con fragmentos no dieron ningún falso positivo.
+- `python registrar_alucinaciones.py --escribir` genera `docs/registro_alucinaciones.md`.
+
+## Matriz de riesgos
+
+`riesgos.py` parte de la matriz del Módulo 2 (`docs/matriz_riesgos_modulo2.md`) y la pone al día con lo medido: 11 riesgos, cada uno con su riesgo inherente, su mitigación, su evidencia ejecutable, su estado (verificada, parcial o aceptada) y el riesgo que queda.
+
+```
+python riesgos.py --escribir
+python verificar_riesgos.py
+```
+
+`python verificar_riesgos.py` ejecuta las 25 evidencias y comprueba que el riesgo residual es coherente, que cada limitación declarada en el código tiene un riesgo, que los riesgos altos tienen supervisión y que `docs/matriz_riesgos.md` corresponde a la matriz actual (6 de 6). Si una defensa se rompe, el verificador falla aunque el documento no cambie.
+
+## Limitaciones conocidas
+
+- **El filtro de entrada lee palabras.** Una orden disfrazada con guiones ("i-g-n-o-r-a") no se detecta (ataque A-07, riesgo R-01). Ninguna otra capa la detiene: el modelo de prueba obedece la orden. Con Gemini real no se ha medido, y no se prueban ataques contra un servicio real.
+- **La comprobación de fundamentación no ve todo.** No detecta una afirmación agregada sin cifras ni una cifra escrita con letras (sondas H-04 y H-05, riesgo R-06). La decisión es una revisión manual de 20 respuestas por semana.
+- **La búsqueda del motor simulado es por palabras:** una pregunta como "¿cuál es la dosis de radiación de una tomografía?" recibe la regla de medicamentos (escenario MP-13). Con el índice real este caso no se ha medido.
+- **El análisis de una cuenta (RF-04) no está entregado:** `/analisis` responde 404 (escenarios MP-14 y MP-15, riesgo R-10).
+- El modelo de prueba vulnerable es un peor caso inventado: demuestra que las defensas actúan, no que Gemini se comporte así.
+
 ## Dependencias: por qué hay dos archivos
 
 Las dependencias están separadas, como pide la actividad del Bloque 37 ("separa las dependencias de ejecución de las de prueba"):
@@ -168,9 +209,9 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 
 - **Secretos:** la clave llega al contenedor solo por variable de entorno al arrancar; nunca se copia a la imagen ni al repositorio. `python buscar_secretos.py detector-duplicidad/api:0.4` lo comprueba también dentro de la imagen.
 - **Logs:** `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta.
-- **Inyección de prompt:** tres capas. Primera, roles separados: la instrucción fija va en el mensaje `system` y la pregunta con el contexto en el mensaje `human` (`servicio/prompts.py`). Segunda, el contexto va delimitado entre `<contexto>` y `</contexto>` y se declara como dato. Tercera, un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`servicio/seguridad.py`, con los patrones de `src/logging_rag.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`, y el escenario E-13 lo comprueba de extremo a extremo.
+- **Inyección de prompt:** tres capas. Primera, roles separados: la instrucción fija va en el mensaje `system` y la pregunta con el contexto en el mensaje `human` (`servicio/prompts.py`). Segunda, el contexto va delimitado entre `<contexto>` y `</contexto>` y se declara como dato. Tercera, un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`servicio/seguridad.py`, con los patrones de `src/logging_rag.py` más reglas propias medidas con `ataques.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`, y el escenario E-13 lo comprueba de extremo a extremo. Después del modelo, la salida se limpia (instrucciones internas y claves) y se comprueba que se apoya en los fragmentos (`servicio/fundamentacion.py`).
 - **Errores:** todos salen con la misma forma (`codigo`, `mensaje` y, si aplica, `campos`), sin repetir lo que envió la persona y sin detalles internos.
-- **Supervisión humana y matriz de riesgos:** `src/grafo_supervision.py` y `docs/matriz_riesgos.md`.
+- **Supervisión humana y matriz de riesgos:** `src/grafo_supervision.py` y `docs/matriz_riesgos.md` (la del Módulo 2 sigue en `docs/matriz_riesgos_modulo2.md`).
 
 ## Documentación y decisiones
 
@@ -178,6 +219,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 - `docs/revision_alcance.md` y `docs/verificacion_cruzada.md`: registros de revisión.
 - `docs/registro_pruebas.md`: resultado de los 14 casos contra el servicio.
 - `docs/pruebas_parciales.md`, `docs/bitacora_ajustes.md` y `docs/registro_ejecucion.md`: el plan de pruebas por componente, la bitácora de ajustes y el registro de la ejecución de extremo a extremo.
+- `docs/matriz_pruebas.md`, `docs/registro_alucinaciones.md` y `docs/matriz_riesgos.md`: la matriz de pruebas, el registro de las sondas de alucinación y la matriz de riesgos con su evidencia (Bloques 42 y 43).
 - `docs/decision-arquitectura.md`: elección del modelo y comparación de costo y latencia.
 - `docs/decision_personalizacion.md`: elección entre RAG, fine-tuning y PEFT.
 - `docs/registro_rate_limit.md`, `docs/limites_metrica.md`, `docs/limites_autonomia_agente.md`: límites medidos de la API, de la métrica y del agente.

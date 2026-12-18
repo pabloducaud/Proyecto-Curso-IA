@@ -3,12 +3,16 @@
 # Cada componente recibe y devuelve algo con una forma fija (su contrato, ver contratos.py).
 # Hay dos buscadores y dos modelos con la misma interfaz: los simulados no usan red ni clave
 # y los reales usan mi indice Chroma y Gemini.
+import logging
 import re
 import unicodedata
 
 from servicio.contratos import Fragmento, exigir
-from servicio.prompts import PROMPT_RAG, SIN_INFORMACION
-from servicio.seguridad import filtrar_fragmentos, validar_pregunta
+from servicio.fundamentacion import problemas_de_respaldo
+from servicio.prompts import PROMPT_RAG, SIN_INFORMACION, SISTEMA_RAG
+from servicio.seguridad import filtrar_fragmentos, limpiar_salida, validar_pregunta
+
+logger = logging.getLogger("servicio")
 
 # Reglas del buscador simulado: son la version corta de mi corpus, en memoria.
 # Cada regla apunta a un archivo real de corpus/ y lleva las palabras que la activan.
@@ -158,4 +162,11 @@ def ejecutar(pregunta, buscador=None, modelo=None):
     prompt = construir_prompt(pregunta, fragmentos)
     texto = modelo.generar(prompt)
     exigir(str, texto, "generar")
+    # defensas de la salida: primero limpio lo que no debe salir y despues compruebo sobre lo que saldria
+    texto = limpiar_salida(texto, internos=[SISTEMA_RAG])
+    problemas = problemas_de_respaldo(texto, fragmentos, SIN_INFORMACION, pregunta)
+    if problemas:
+        # registro solo los codigos de las reglas, nunca el texto de la respuesta ni de la pregunta
+        logger.warning("respuesta sin respaldo codigos=%s", ",".join(c for c, _ in problemas))
+        return SIN_INFORMACION, []
     return empaquetar(texto, fragmentos)
