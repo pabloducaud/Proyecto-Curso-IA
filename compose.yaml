@@ -9,6 +9,8 @@ services:
       ENTORNO: ${ENTORNO:-desarrollo}
       # 1 = motor simulado, sin clave ni tokens; 0 = motor real con Gemini
       MODO_SIMULADO: ${MODO_SIMULADO:-0}
+      MODELO_CHAT: ${MODELO_CHAT:-gemini-3.6-flash}
+      UMBRAL_RELEVANCIA: ${UMBRAL_RELEVANCIA:-0.5}
     ports:
       - "8000:8000"
     volumes:

@@ -15,6 +15,7 @@ import sys
 import textwrap
 
 import riesgos
+import transferencia
 from alucinaciones import SONDAS
 from ataques import ATAQUES
 from ejecutar_matriz import abrir_cliente, cargar, ejecutar
@@ -125,6 +126,7 @@ def limites_declarados(lista):
     cubiertos = {x for r in lista for x in r.get("limites", [])}
     en_codigo = {a["id"] for a in ATAQUES if "hallazgo" in a}
     en_codigo |= {s["id"] for s in SONDAS if "decision" in s}
+    en_codigo |= {o["id"] for o in transferencia.OBSERVACIONES if o["causa"] == "producto"}
     en_codigo |= {
         e["id"] for e in cargar("matriz_pruebas") if e.get("hallazgo", {}).get("clasificacion") == "limitacion"
     }
