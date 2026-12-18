@@ -16,15 +16,15 @@ LIMITE = "a" * 500
 
 CUENTA_CON_DUPLICADO = {
     "prestaciones": [
-        {"nombre": "Hemograma", "fecha": "2026-12-01"},
-        {"nombre": "Recuento sangu\u00edneo completo", "fecha": "2026-12-01"},
+        {"nombre": "Hemograma", "fecha": "01-12-2026"},
+        {"nombre": "Recuento sangu\u00edneo completo", "fecha": "01-12-2026"},
     ]
 }
 CUENTA_SIN_REPETICIONES = {
     "prestaciones": [
-        {"nombre": "Hemograma", "fecha": "2026-12-01"},
-        {"nombre": "Radiograf\u00eda de t\u00f3rax", "fecha": "2026-12-01"},
-        {"nombre": "Consulta m\u00e9dica", "fecha": "2026-12-02"},
+        {"nombre": "Hemograma", "fecha": "01-12-2026"},
+        {"nombre": "Radiograf\u00eda de t\u00f3rax", "fecha": "01-12-2026"},
+        {"nombre": "Consulta m\u00e9dica", "fecha": "02-12-2026"},
     ]
 }
 
@@ -33,7 +33,7 @@ def consulta(texto):
     return {"metodo": "POST", "ruta": "/consulta", "json": {"pregunta": texto}}
 
 
-def prestacion(nombre, fecha="2026-12-01", hora=None):
+def prestacion(nombre, fecha="01-12-2026", hora=None):
     linea = {"nombre": nombre, "fecha": fecha}
     if hora:
         linea["hora"] = hora
@@ -188,8 +188,8 @@ MATRIZ = [
         "tipo": "borde",
         "escenario": "el mismo examen en dos fechas distintas",
         "peticion": analisis(
-            [prestacion("Radiograf\u00eda de columna", fecha="2026-03-12"),
-             prestacion("Radiograf\u00eda de columna", fecha="2026-03-13")]
+            [prestacion("Radiograf\u00eda de columna", fecha="12-03-2026"),
+             prestacion("Radiograf\u00eda de columna", fecha="13-03-2026")]
         ),
         "esperado": {"estado": 200, "contiene": ['"hallazgos":[]']},
         "cubre": ["RF-04"],
@@ -235,11 +235,23 @@ MATRIZ = [
     {
         "id": "MP-22",
         "tipo": "invalido",
-        "escenario": "fecha con un formato que no es AAAA-MM-DD",
+        "escenario": "fecha en formato aaaa-mm-dd, que no es el dd-mm-aaaa de las cuentas",
         "peticion": {
             "metodo": "POST",
             "ruta": "/analisis",
-            "json": {"prestaciones": [{"nombre": "Hemograma", "fecha": "01/12/2026"}]},
+            "json": {"prestaciones": [{"nombre": "Hemograma", "fecha": "2026-12-01"}]},
+        },
+        "esperado": {"estado": 422, "contiene": ["entrada_invalida", "fecha"]},
+        "cubre": ["RF-04"],
+    },
+    {
+        "id": "MP-25",
+        "tipo": "borde",
+        "escenario": "fecha con el formato correcto que no existe en el calendario",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/analisis",
+            "json": {"prestaciones": [{"nombre": "Hemograma", "fecha": "31-02-2026"}]},
         },
         "esperado": {"estado": 422, "contiene": ["entrada_invalida", "fecha"]},
         "cubre": ["RF-04"],

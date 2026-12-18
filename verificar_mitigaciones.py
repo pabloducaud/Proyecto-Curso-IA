@@ -159,7 +159,7 @@ def entrada_no_repetida(cliente):
 def analisis_sin_nombres(cliente):
     """El analisis no debe dejar nombres de prestaciones en los registros ni repetirlos en un error."""
     marca = "Prestacion Ficticia Zeta"
-    buena = {"prestaciones": [{"nombre": marca, "fecha": "2026-12-01"}, {"nombre": marca, "fecha": "2026-12-01"}]}
+    buena = {"prestaciones": [{"nombre": marca, "fecha": "01-12-2026"}, {"nombre": marca, "fecha": "01-12-2026"}]}
     mala = {"prestaciones": [{"nombre": marca, "fecha": "no es una fecha"}]}
     with capturar_registros() as lineas:
         ok = cliente.post("/analisis", json=buena)

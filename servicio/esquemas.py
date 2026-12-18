@@ -1,8 +1,9 @@
 # Contrato de mi servicio: que entra y que sale. Aqui no hay logica, solo modelos con su documentacion.
-from datetime import date, time
+import re
+from datetime import date, datetime, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Consulta(BaseModel):
@@ -40,9 +41,25 @@ class Prestacion(BaseModel):
     # extra="forbid": un campo mal escrito (por ejemplo "horas") se rechaza en vez de ignorarse sin aviso
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     nombre: str = Field(min_length=2, max_length=120, description="Nombre de la prestacion como figura en la cuenta.")
-    fecha: date = Field(description="Fecha en que se cobro, formato AAAA-MM-DD.", examples=["2026-12-01"])
+    fecha: date = Field(
+        description="Fecha en que se cobro, formato dd-mm-aaaa.",
+        examples=["01-12-2026"],
+        json_schema_extra={"format": "dd-mm-aaaa", "pattern": r"^\d{2}-\d{2}-\d{4}$"},
+    )
     hora: time | None = Field(default=None, description="Hora de la prestacion, formato HH:MM. Si falta, solo se compara la fecha.")
     cantidad: int = Field(default=1, ge=1, le=1000, description="Cantidad cobrada en la linea.")
+
+    @field_validator("fecha", mode="before")
+    @classmethod
+    def fecha_dd_mm_aaaa(cls, valor):
+        # todas las cuentas se cargan con dd-mm-aaaa: acepto solo ese formato (no AAAA-MM-DD ni 1-2-2026)
+        if isinstance(valor, str) and re.fullmatch(r"\d{2}-\d{2}-\d{4}", valor.strip()):
+            try:
+                return datetime.strptime(valor.strip(), "%d-%m-%Y").date()
+            except ValueError:
+                pass
+        # el mensaje no repite lo recibido
+        raise ValueError("la fecha debe ser real y tener el formato dd-mm-aaaa")
 
 
 class Cuenta(BaseModel):

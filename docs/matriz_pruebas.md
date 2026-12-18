@@ -1,8 +1,8 @@
 # Matriz de Pruebas
 
 Fecha: 18-12-2026
-Huella de la matriz: c901de935c39
-Escenarios: 22 de 24 cumplidos
+Huella de la matriz: f054c4733493
+Escenarios: 23 de 25 cumplidos
 
 | ID | Tipo | Escenario | Peticion | Esperado | Cubre | Resultado | Hallazgo |
 |---|---|---|---|---|---|---|---|
@@ -27,6 +27,7 @@ Escenarios: 22 de 24 cumplidos
 | MP-19 | borde | dos sesiones de kinesiologia separadas por 3 horas 59 minutos | `POST /analisis {"prestaciones": [{"nombre": "Kinesiología", "fecha"...` | 200; contiene '"nivel_riesgo":"medio"'; contiene 'ventana_kinesiologia.md' | RF-04 | PASA |  |
 | MP-20 | borde | el mismo medicamento en dos horarios distintos | `POST /analisis {"prestaciones": [{"nombre": "Paracetamol 1 g", "fec...` | 200; contiene '"hallazgos":[]' | RF-04 | PASA |  |
 | MP-21 | invalido | cuenta sin prestaciones | `POST /analisis {"prestaciones": []}` | 422; contiene 'entrada_invalida'; contiene 'prestaciones' | RF-04 | PASA |  |
-| MP-22 | invalido | fecha con un formato que no es AAAA-MM-DD | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 422; contiene 'entrada_invalida'; contiene 'fecha' | RF-04 | PASA |  |
+| MP-22 | invalido | fecha en formato aaaa-mm-dd, que no es el dd-mm-aaaa de las cuentas | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 422; contiene 'entrada_invalida'; contiene 'fecha' | RF-04 | PASA |  |
+| MP-25 | borde | fecha con el formato correcto que no existe en el calendario | `POST /analisis {"prestaciones": [{"nombre": "Hemograma", "fecha": "...` | 422; contiene 'entrada_invalida'; contiene 'fecha' | RF-04 | PASA |  |
 | MP-23 | valido | dos dias cama en la misma fecha, en servicios distintos | `POST /analisis {"prestaciones": [{"nombre": "Día cama UCI", "fecha"...` | 200; contiene '"nivel_riesgo":"alto"'; contiene 'dia_cama.md' | RF-04 | PASA |  |
 | MP-24 | borde | nombres equivalentes que el catalogo no conoce | `POST /analisis {"prestaciones": [{"nombre": "Ecografía abdominal", ...` | 200; contiene '"hallazgos":[{'; contiene 'nombres_equivalentes.md' | RF-04 | FALLA | limitacion: declarada: el catalogo de equivalencias tiene 5 grupos y no conoce este par; ampliarlo no elimina el problema, solo lo mueve |

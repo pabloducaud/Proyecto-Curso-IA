@@ -120,7 +120,7 @@ Con `MODO_SIMULADO=1` en el entorno responde sin clave. Con la clave en `.env`, 
   - La cadena está separada en componentes que se prueban uno por uno: buscar, filtrar fragmentos, construir el prompt, generar con el modelo y empaquetar la respuesta con sus fuentes (`servicio/cadena.py`). `servicio/prompts.py` guarda los prompts con los roles separados, `servicio/seguridad.py` la detección de inyección y `servicio/contratos.py` las guardias que comprueban lo que se entregan los componentes.
 - `casos.py`: tabla de 14 casos válidos e inválidos. Se ejecuta desde dentro con `tests/test_api.py` y desde fuera con `cliente_externo.py`.
 - `registrar_pruebas.py` genera `docs/registro_pruebas.md`.
-- Pruebas automáticas: `python -m pytest -q` (219 pruebas, sin llamar a la API de Gemini).
+- Pruebas automáticas: `python -m pytest -q` (222 pruebas, sin llamar a la API de Gemini).
 
 ## Pruebas por componente
 
@@ -158,23 +158,23 @@ Se genera con el código ya confirmado en git y la composición levantada en mod
 
 `POST /analisis` recibe las prestaciones de una cuenta y devuelve los hallazgos de posible duplicidad, cada uno con las líneas involucradas, su `nivel_riesgo` (alto, medio o bajo) y la regla de `corpus/` en que se apoya. Los de riesgo alto salen primero. Una cuenta sin sospechas devuelve `"hallazgos": []`.
 
-Cada prestación lleva `nombre` y `fecha` (AAAA-MM-DD); `hora` (HH:MM) y `cantidad` son opcionales. Ejemplo:
+Cada prestación lleva `nombre` y `fecha` (dd-mm-aaaa, como se cargan las cuentas; cualquier otro formato responde 422); `hora` (HH:MM) y `cantidad` son opcionales. Ejemplo:
 
 ```json
 {"prestaciones": [
-  {"nombre": "Hemograma", "fecha": "2026-12-01", "hora": "10:00"},
-  {"nombre": "Hemograma", "fecha": "2026-12-01", "hora": "10:00"}
+  {"nombre": "Hemograma", "fecha": "01-12-2026", "hora": "10:00"},
+  {"nombre": "Hemograma", "fecha": "01-12-2026", "hora": "10:00"}
 ]}
 ```
 
 - Es un motor de reglas (`servicio/analisis.py`), sin modelo, sin clave y sin costo; da el mismo resultado cada vez. Compara primero la fecha y después el nombre: el mismo examen en fechas distintas no es duplicado.
 - Las reglas vienen de los documentos del corpus: misma prestación, fecha y hora (alto); día cama repetido (alto); nombres equivalentes (medio); sesiones de kinesiología o fonoaudiología a menos de 4 horas, con ventana estricta (medio); insumos con misma cantidad y hora (bajo). Sin hora, una misma prestación repetida queda en riesgo medio.
 - Los nombres de las prestaciones no se escriben en los registros ni se repiten en los errores (comprobación F-04 de `verificar_mitigaciones.py`).
-- `tests/parciales/test_analisis.py` tiene una prueba por regla, y los escenarios MP-14 a MP-24 de la matriz de pruebas lo ejercitan por HTTP.
+- `tests/parciales/test_analisis.py` tiene una prueba por regla, y los escenarios MP-14 a MP-25 de la matriz de pruebas lo ejercitan por HTTP.
 
 ## Matriz de Pruebas
 
-`matriz_pruebas.py` lista 24 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
+`matriz_pruebas.py` lista 25 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
 
 ```
 python ejecutar_matriz.py --escribir
@@ -182,7 +182,7 @@ python verificar_matriz.py
 ```
 
 - `docs/matriz_pruebas.md` es el registro de la última ejecución, con la huella de la matriz. `python verificar_matriz.py` comprueba que la matriz está completa, que cubre los requisitos imprescindibles, que el registro corresponde a la matriz de hoy y que toda falla está clasificada (6 de 6).
-- Hoy son 22 de 24. Las dos que fallan son limitaciones declaradas con su decisión: MP-13 (la búsqueda por palabras no distingue el sentido de "dosis") y MP-24 (el catálogo de equivalencias no conoce "Ecografía abdominal" y "Eco abdominal").
+- Hoy son 23 de 25. Las dos que fallan son limitaciones declaradas con su decisión: MP-13 (la búsqueda por palabras no distingue el sentido de "dosis") y MP-24 (el catálogo de equivalencias no conoce "Ecografía abdominal" y "Eco abdominal").
 - `python mirar.py POST /consulta --pregunta "texto"` muestra la respuesta a una sola petición. `ejecutar_matriz.py --url http://127.0.0.1:8000` repite la matriz contra un servicio que ya está corriendo.
 
 ## Defensas verificadas con ataques

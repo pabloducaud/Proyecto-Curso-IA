@@ -4,7 +4,7 @@ from servicio.analisis import analizar
 from servicio.esquemas import Prestacion
 
 
-def linea(nombre, fecha="2026-12-01", hora=None, cantidad=1):
+def linea(nombre, fecha="01-12-2026", hora=None, cantidad=1):
     return Prestacion(nombre=nombre, fecha=fecha, hora=hora, cantidad=cantidad)
 
 
@@ -29,12 +29,12 @@ def test_nombres_equivalentes_el_mismo_dia_es_riesgo_medio():
 
 def test_el_mismo_examen_en_fechas_distintas_no_es_duplicado():
     # fechas_distintas.md: se compara la fecha antes que el nombre
-    assert niveles([linea("Radiografía de columna", "2026-03-12"), linea("Radiografía de columna", "2026-03-13")]) == []
+    assert niveles([linea("Radiografía de columna", "12-03-2026"), linea("Radiografía de columna", "13-03-2026")]) == []
 
 
 def test_tres_prestaciones_distintas_no_dan_hallazgos():
     # CA-06 de la ficha
-    cuenta = [linea("Hemograma"), linea("Radiografía de tórax"), linea("Consulta médica", "2026-12-02")]
+    cuenta = [linea("Hemograma"), linea("Radiografía de tórax"), linea("Consulta médica", "02-12-2026")]
     assert analizar(cuenta) == (3, [])
 
 
@@ -102,3 +102,27 @@ def test_contrato_cada_hallazgo_trae_sus_cuatro_campos():
         assert h["nivel_riesgo"] in ("alto", "medio", "bajo")
         assert all(isinstance(i, int) for i in h["items"])
         assert h["regla"].endswith(".md")
+
+
+def test_la_fecha_se_lee_como_dd_mm_aaaa():
+    p = Prestacion(nombre="Hemograma", fecha="05-12-2026")
+    assert (p.fecha.day, p.fecha.month, p.fecha.year) == (5, 12, 2026)
+
+
+def test_otros_formatos_de_fecha_se_rechazan():
+    import pytest
+    from pydantic import ValidationError
+
+    for fecha in ("2026-12-05", "5-12-2026", "05/12/2026", "31-02-2026", "05-13-2026", "hoy"):
+        with pytest.raises(ValidationError):
+            Prestacion(nombre="Hemograma", fecha=fecha)
+
+
+def test_contrato_el_error_de_fecha_no_repite_lo_recibido():
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError) as error:
+        Prestacion(nombre="Hemograma", fecha="2026-12-05")
+    assert "2026-12-05" not in str(error.value.errors()[0]["msg"])
+    assert "dd-mm-aaaa" in error.value.errors()[0]["msg"]
