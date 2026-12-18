@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 18-12-2026 18:05:53 |
-| Commit del código | 7b4b481 (sin cambios) |
+| Fecha (UTC) | 18-12-2026 20:47:06 |
+| Commit del código | 7b6c5f0 (sin cambios) |
 | Python | 3.12.10 |
 | Imágenes | api: detector-duplicidad/api:0.4 (healthy), interfaz: detector-duplicidad/interfaz:0.1 (healthy) |
 | Versión del prompt | rag_v2 |
@@ -24,7 +24,7 @@
 ## Resultados
 
 - Escenarios: 15 de 15 cumplidos (por la interfaz).
-- Pruebas automáticas: 168 pasan, 0 fallan.
+- Pruebas automáticas: 222 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
@@ -52,7 +52,7 @@ Los 15 escenarios se cumplieron por la interfaz y dos corridas seguidas dieron l
 
 ## Qué no se probó
 
-El modelo real y la recuperación con embeddings. Esta ejecución usó BuscadorSimulado (cinco reglas en memoria) y ModeloSimulado, así que las 15 respuestas no demuestran cómo se comportan Gemini ni el índice Chroma con los 12 documentos del corpus (18 fragmentos indexados). Tampoco se probó con más de una persona a la vez, y todos los datos son ficticios.
+El modelo real y la recuperación con embeddings. Esta ejecución usó BuscadorSimulado (cinco reglas en memoria) y ModeloSimulado, así que las 15 respuestas no demuestran cómo se comportan Gemini ni el índice Chroma con los 12 documentos del corpus (18 fragmentos indexados). Los 15 escenarios son preguntas por la interfaz: el endpoint `/analisis` no forma parte de esta ejecución y lo cubre la matriz de pruebas (`docs/matriz_pruebas.md`). Tampoco se probó con más de una persona a la vez, y todos los datos son ficticios.
 
 ## Siguiente paso
 
