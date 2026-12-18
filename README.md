@@ -188,6 +188,19 @@ Cada prestación lleva `nombre` y `fecha` (dd-mm-aaaa, como se cargan las cuenta
 - Los nombres de las prestaciones no se escriben en los registros ni se repiten en los errores (comprobación F-04 de `verificar_mitigaciones.py`).
 - `tests/parciales/test_analisis.py` tiene una prueba por regla, y los escenarios MP-14 a MP-25 de la matriz de pruebas lo ejercitan por HTTP.
 
+## Defensa técnica y Gate 3
+
+La defensa dura ocho minutos y está escrita en `docs/defensa.md`, con sus cinco partes, la lista de la demo y la tabla de diapositivas. Tres comandos la mantienen verdadera:
+
+```
+python medir_guion.py
+python ensayo_demo.py --comprobar
+python verificar_gate3.py --con-docker --escribir
+```
+
+- `python medir_guion.py` mide el guion contra el proyecto (9 de 9): que quepa en su tiempo a 130 palabras por minuto, que cada identificador (D-, R-, LIM-, T-) exista, que nombre los riesgos de mayor residual, que cada cifra coincida, que cada tecnología esté en el código y que la demo del guion sea la que se ensaya.
+- `python ensayo_demo.py` ejecuta los siete pasos de la demo en vivo y mide el tiempo, con el teclado incluido. Arranca dos copias del servicio (puertos 8000 y 8001): una con el motor simulado y otra con el motor real y sin clave. `--respaldo` escribe `docs/demo_respaldo.md`, que es lo que se muestra si la demo falla en vivo, y `--comprobar` falla si ese respaldo quedó viejo.
+- `rubrica_gate3.py` guarda como datos los ocho criterios del Gate, sus pesos y lo que no se compensa. `python verificar_gate3.py` ejecuta las comprobaciones del proyecto, calcula el puntaje y decide. Sin `--con-docker` el mejor resultado posible es PROVISIONAL; con Docker en marcha y todo confirmado en git puede ser APRUEBA. `--escribir` guarda `docs/gate3.md`. Tarda varios minutos, porque la prueba en frío instala todo en un entorno nuevo.
 ## Matriz de Pruebas
 
 `matriz_pruebas.py` lista 26 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
@@ -255,6 +268,7 @@ Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se d
 - `tests/`: las pruebas, con `tests/parciales/` para las de cada componente.
 - `docs/`: ficha de diseño, matrices, registros y decisiones del proyecto.
 - `casos.py`, `escenarios.py`, `matriz_pruebas.py`, `ataques.py`, `alucinaciones.py` y `riesgos.py`: los datos de cada comprobación.
+- `ensayo_demo.py`, `medir_guion.py`, `rubrica_gate3.py` y `verificar_gate3.py`: la demo en vivo, el guion de la defensa y el cálculo del Gate 3.
 - `verificar_*.py`, `registrar_*.py` y `ejecutar_*.py`: comprobaciones ejecutables de cada entrega.
 - `compose.yaml` y `Dockerfile`: cómo se construye y se levanta la solución.
 
@@ -279,6 +293,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 ## Documentación
 
 - `docs/api.md`: referencia de cada operación, generada ejecutando ejemplos contra el servicio.
+- `docs/defensa.md`, `docs/demo_respaldo.md` y `docs/gate3.md`: el guion de la defensa, el respaldo de la demo y el informe del Gate 3.
 - `docs/decisiones.md` y `docs/limitaciones.md`: las decisiones de arquitectura y lo que el proyecto no hace.
 - `docs/diario_de_friccion.md` y `docs/prueba_transferencia.md`: lo que le falta a un README visto desde fuera, y la prueba de que se puede seguir.
 - `docs/ficha_diseno_funcional.md`: problema, requerimientos, alcance, arquitectura, criterios de aceptación y plan por hitos. Diagrama: `docs/diagrama_arquitectura_Gate3_PD.png`.
