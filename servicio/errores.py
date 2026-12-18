@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from servicio.config import ConfiguracionIncompleta
 from servicio.logica import IntentoDeInyeccionError
 
 # en el servidor guardo que fallo; al cliente nunca le doy el detalle interno
@@ -38,6 +39,12 @@ async def consulta_bloqueada(request, exc: IntentoDeInyeccionError):
     return error(400, "consulta_bloqueada", str(exc))
 
 
+async def configuracion_incompleta(request, exc: ConfiguracionIncompleta):
+    # el mensaje solo dice que variable falta, nunca su valor
+    logger.warning("configuracion incompleta al atender %s", request.url.path)
+    return error(503, "configuracion_incompleta", str(exc))
+
+
 async def error_interno(request, exc: Exception):
     logger.error("error interno en %s %s: %s", request.method, request.url.path, type(exc).__name__)
     return error(500, "error_interno", "Ocurrio un error inesperado.")
@@ -47,4 +54,5 @@ def registrar(app):
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
     app.add_exception_handler(IntentoDeInyeccionError, consulta_bloqueada)
+    app.add_exception_handler(ConfiguracionIncompleta, configuracion_incompleta)
     app.add_exception_handler(Exception, error_interno)

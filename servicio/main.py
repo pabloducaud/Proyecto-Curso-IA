@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import Consulta, ErrorRespuesta, Respuesta
 
@@ -26,12 +26,19 @@ registrar(app)
 ERRORES_CONSULTA = {
     400: {"model": ErrorRespuesta, "description": "Consulta bloqueada por seguridad."},
     422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+    503: {"model": ErrorRespuesta, "description": "Falta configurar la clave del modelo."},
 }
 
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok", "motor": logica.motor_activo()}
+    # informo si hay clave, nunca cual es
+    return {
+        "estado": "ok",
+        "entorno": config.entorno(),
+        "modelo": "configurado" if config.modelo_configurado() else "sin clave",
+        "motor": logica.motor_activo(),
+    }
 
 
 @app.post(

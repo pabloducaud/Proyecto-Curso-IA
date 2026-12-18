@@ -20,7 +20,7 @@ El equipo de auditoría Cierre de cuentas de una clínica privada en Chile revis
 ### Alcance
 Imprescindible: RF-01, RF-02, RF-03, RF-04
 Deseable: RF-05
-Fuera de alcance: RF-06 (no cabe en el presupuesto de horas; la documentación interactiva de FastAPI en /docs cumple el papel de interfaz), RF-07 (requiere sistemas y datos reales)
+Fuera de alcance: RF-06 (el inicio de sesión y el historial no caben en el presupuesto de horas; solo se entrega una interfaz web mínima, sin sesión ni historial, como segundo servicio de la composición, y la documentación interactiva de FastAPI en /docs sirve para probar la API), RF-07 (requiere sistemas y datos reales)
 
 ## 3. Arquitectura de la solución
 Diagrama: docs/diagrama_arquitectura_Gate3_PD.png
@@ -28,7 +28,8 @@ Diagrama: docs/diagrama_arquitectura_Gate3_PD.png
 - Vector store: Chroma persistido en la carpeta vectorstore/, con las 12 reglas de duplicidad como corpus.
 - Orquestación: cadena de LangChain que filtra la entrada, recupera fragmentos y genera la respuesta con citas; la aprobación humana de prompts se hace con LangGraph.
 - Exposición: servicio FastAPI con los endpoints /salud, /consulta y /analisis, validación con Pydantic y errores en un mismo formato JSON.
-- Empaquetado: imagen Docker levantada con docker compose, con Chroma en un volumen y la clave leída del .env en tiempo de ejecución.
+- Interfaz: página web mínima, segundo servicio de la composición, que consulta a la API por la red interna de Compose.
+- Empaquetado: imágenes Docker levantadas con docker compose (la API y la interfaz), con Chroma en un volumen y la clave leída del .env en tiempo de ejecución.
 
 ## 4. Criterios de aceptación
 - CA-01 (RF-01): Al enviar la pregunta "¿Dar paracetamol dos veces en el día es un cobro duplicado?" al endpoint de consulta, el servicio responde 200 con un JSON que contiene los campos "respuesta" y "fuentes".

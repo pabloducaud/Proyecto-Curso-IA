@@ -1,0 +1,6 @@
+-r requirements.txt
+httpx2==2.16.0
+pytest==9.2.0
+langchain==1.4.8
+langchain-classic==1.0.8
+langgraph==1.2.19

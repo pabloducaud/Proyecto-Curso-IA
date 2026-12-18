@@ -1,0 +1,31 @@
+name: detector-duplicidad
+
+services:
+  api:
+    build: .
+    image: detector-duplicidad/api:0.4
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      # 1 = motor simulado, sin clave ni tokens; 0 = motor real con Gemini
+      MODO_SIMULADO: ${MODO_SIMULADO:-0}
+    ports:
+      - "8000:8000"
+    volumes:
+      # el indice vectorial sobrevive a docker compose down
+      - vectorstore:/app/vectorstore
+
+  interfaz:
+    build: ./interfaz
+    image: detector-duplicidad/interfaz:0.1
+    environment:
+      # dentro de la red de Compose la API se llama por el nombre del servicio
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  vectorstore:

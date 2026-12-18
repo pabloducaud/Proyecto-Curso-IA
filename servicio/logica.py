@@ -66,13 +66,15 @@ def _obtener_motor_real():
     global _motor_real
     if _motor_real is None:
         # imports aqui adentro: no se cargan ni se pide la clave hasta la primera consulta real
-        from dotenv import load_dotenv
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        from src.rag_indexer import cargar_vectorstore
+        from servicio import config
+        from src.rag_indexer import cargar_corpus, crear_chunks, indexar_corpus
 
-        load_dotenv()
-        _motor_real = (cargar_vectorstore(), ChatGoogleGenerativeAI(model=MODELO, temperature=0))
+        config.clave_modelo()  # si falta la clave falla aqui, con un mensaje claro
+        # indexacion incremental: en un contenedor nuevo crea el indice; si ya existe y no cambio, no gasta embeddings
+        vectorstore, _ = indexar_corpus(crear_chunks(cargar_corpus()))
+        _motor_real = (vectorstore, ChatGoogleGenerativeAI(model=MODELO, temperature=0))
     return _motor_real
 
 
