@@ -190,7 +190,7 @@ Cada prestación lleva `nombre` y `fecha` (dd-mm-aaaa, como se cargan las cuenta
 
 ## Matriz de Pruebas
 
-`matriz_pruebas.py` lista 25 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
+`matriz_pruebas.py` lista 26 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
 
 ```
 python ejecutar_matriz.py --escribir
@@ -198,7 +198,7 @@ python verificar_matriz.py
 ```
 
 - `docs/matriz_pruebas.md` es el registro de la última ejecución, con la huella de la matriz. `python verificar_matriz.py` comprueba que la matriz está completa, que cubre los requisitos imprescindibles, que el registro corresponde a la matriz de hoy y que toda falla está clasificada (6 de 6).
-- Hoy son 23 de 25. Las dos que fallan son limitaciones declaradas con su decisión: MP-13 (la búsqueda por palabras no distingue el sentido de "dosis") y MP-24 (el catálogo de equivalencias no conoce "Ecografía abdominal" y "Eco abdominal").
+- Hoy son 24 de 26. Las dos que fallan son limitaciones declaradas con su decisión: MP-13 (la búsqueda por palabras no distingue el sentido de "dosis") y MP-24 (el catálogo de equivalencias no conoce "Ecografía abdominal" y "Eco abdominal").
 - `python mirar.py POST /consulta --pregunta "texto"` muestra la respuesta a una sola petición. `ejecutar_matriz.py --url http://127.0.0.1:8000` repite la matriz contra un servicio que ya está corriendo.
 
 ## Defensas verificadas con ataques

@@ -3,6 +3,7 @@ import logging
 
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from servicio.config import ConfiguracionIncompleta
@@ -19,9 +20,22 @@ def error(estado, codigo, mensaje, **extra):
     return JSONResponse(status_code=estado, content=contenido)
 
 
+def operaciones(request):
+    """Las rutas de la API, leidas de la propia aplicacion para que el mensaje no quede viejo."""
+    return ", ".join(sorted(r.path for r in request.app.routes if isinstance(r, APIRoute)))
+
+
 async def error_http(request, exc: StarletteHTTPException):
     codigo = CODIGOS.get(exc.status_code, f"http_{exc.status_code}")
-    return error(exc.status_code, codigo, str(exc.detail))
+    # en 404 y 405 el texto de la libreria viene en ingles ("Not Found") y no ayuda: lo reemplazo por uno
+    # que dice que paso y que rutas existen. No repito la ruta recibida, porque es texto de quien llama.
+    if exc.status_code == 404:
+        mensaje = f"La ruta no existe. Las operaciones son: {operaciones(request)}."
+    elif exc.status_code == 405:
+        mensaje = "La ruta existe, pero no admite este metodo."
+    else:
+        mensaje = str(exc.detail)
+    return error(exc.status_code, codigo, mensaje)
 
 
 async def entrada_invalida(request, exc: RequestValidationError):

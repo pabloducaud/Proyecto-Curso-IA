@@ -1,8 +1,8 @@
 # Matriz de Pruebas
 
 Fecha: 18-12-2026
-Huella de la matriz: f054c4733493
-Escenarios: 23 de 25 cumplidos
+Huella de la matriz: 70ef5f47454d
+Escenarios: 24 de 26 cumplidos
 
 | ID | Tipo | Escenario | Peticion | Esperado | Cubre | Resultado | Hallazgo |
 |---|---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Escenarios: 23 de 25 cumplidos
 | MP-07 | invalido | cuerpo sin el campo pregunta | `POST /consulta {}` | 422; contiene 'entrada_invalida'; contiene 'pregunta' | RF-01 | PASA |  |
 | MP-08 | invalido | pregunta hecha solo de espacios | `POST /consulta {"pregunta": "     "}` | 422; contiene 'entrada_invalida' | RF-01 | PASA |  |
 | MP-09 | invalido | metodo no permitido en el endpoint de consulta | `GET /consulta` | 405; contiene 'metodo_no_permitido' | RF-01 | PASA |  |
+| MP-26 | invalido | ruta que no existe (consultas en vez de consulta) | `GET /consultas` | 404; contiene 'no_encontrado'; contiene 'La ruta no existe'; contiene '/consulta' | RF-01 | PASA | defecto: corregido: respondia Not Found en ingles, que no dice que paso; ahora el mensaje dice que la ruta no existe y lista las operaciones |
 | MP-10 | borde | pregunta de exactamente 500 caracteres | `POST /consulta {"pregunta": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...` | 200; contiene 'No encuentro'; fuentes [] | RF-01 | PASA |  |
 | MP-11 | borde | pregunta de 501 caracteres, uno sobre el limite | `POST /consulta {"pregunta": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...` | 422; contiene 'entrada_invalida'; contiene '500' | RF-01 | PASA |  |
 | MP-12 | borde | dia cama con la tilde escrita como signo suelto | `POST /consulta {"pregunta": "¿Se cobra dos veces el día cama en la...` | 200; contiene 'respuesta'; fuentes ['dia_cama.md'] | RF-02 | PASA |  |

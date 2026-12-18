@@ -118,6 +118,19 @@ MATRIZ = [
         "cubre": ["RF-01"],
     },
     {
+        "id": "MP-26",
+        "tipo": "invalido",
+        "escenario": "ruta que no existe (consultas en vez de consulta)",
+        "peticion": {"metodo": "GET", "ruta": "/consultas"},
+        "esperado": {"estado": 404, "contiene": ["no_encontrado", "La ruta no existe", "/consulta"]},
+        "cubre": ["RF-01"],
+        "hallazgo": {
+            "clasificacion": "defecto",
+            "decision": "corregido: respondia Not Found en ingles, que no dice que paso; ahora el mensaje dice "
+            "que la ruta no existe y lista las operaciones",
+        },
+    },
+    {
         "id": "MP-10",
         "tipo": "borde",
         "escenario": "pregunta de exactamente 500 caracteres",

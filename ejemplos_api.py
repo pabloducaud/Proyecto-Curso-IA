@@ -140,6 +140,6 @@ CODIGOS_ERROR = [
     ("consulta_bloqueada", "400", "La pregunta intenta cambiar las instrucciones del servicio."),
     ("configuracion_incompleta", "503", "Falta la clave del modelo y el motor es el real."),
     ("error_interno", "500", "Fallo inesperado; el detalle queda solo en los registros del servidor."),
-    ("no_encontrado", "404", "La ruta no existe."),
+    ("no_encontrado", "404", "La ruta no existe; el mensaje lista las operaciones que si existen."),
     ("metodo_no_permitido", "405", "La ruta existe pero no admite ese metodo."),
 ]
