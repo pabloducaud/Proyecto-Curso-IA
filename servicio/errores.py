@@ -6,7 +6,8 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from servicio.config import ConfiguracionIncompleta
-from servicio.logica import IntentoDeInyeccionError
+from servicio.contratos import ContratoIncumplido
+from servicio.seguridad import IntentoDeInyeccionError
 
 # en el servidor guardo que fallo; al cliente nunca le doy el detalle interno
 logger = logging.getLogger("servicio")
@@ -46,7 +47,10 @@ async def configuracion_incompleta(request, exc: ConfiguracionIncompleta):
 
 
 async def error_interno(request, exc: Exception):
-    logger.error("error interno en %s %s: %s", request.method, request.url.path, type(exc).__name__)
+    # un incumplimiento de contrato nombra al componente y a los campos, pero nunca el valor recibido,
+    # asi que es seguro escribirlo completo; de cualquier otra excepcion solo guardo el tipo
+    detalle = str(exc) if isinstance(exc, ContratoIncumplido) else type(exc).__name__
+    logger.error("error interno en %s %s: %s", request.method, request.url.path, detalle)
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 
 

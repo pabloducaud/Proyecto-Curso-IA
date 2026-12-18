@@ -114,10 +114,45 @@ Con `MODO_SIMULADO=1` en el entorno responde sin clave. Con la clave en `.env`, 
 
 ## Servicio y pruebas
 
-- Carpeta `servicio/`: `servicio/esquemas.py` (contrato), `servicio/logica.py` (funcionalidad), `servicio/main.py` (rutas), `servicio/errores.py` (formato único de error) y `servicio/config.py` (variables de entorno).
+- Carpeta `servicio/`:
+  - `servicio/main.py` (rutas), `servicio/esquemas.py` (contrato de entrada y salida), `servicio/errores.py` (formato único de error) y `servicio/config.py` (variables de entorno).
+  - `servicio/logica.py` elige con qué componentes corre la consulta (simulados o reales) y delega en `servicio/cadena.py`.
+  - La cadena está separada en componentes que se prueban uno por uno: buscar, filtrar fragmentos, construir el prompt, generar con el modelo y empaquetar la respuesta con sus fuentes (`servicio/cadena.py`). `servicio/prompts.py` guarda los prompts con los roles separados, `servicio/seguridad.py` la detección de inyección y `servicio/contratos.py` las guardias que comprueban lo que se entregan los componentes.
 - `casos.py`: tabla de 14 casos válidos e inválidos. Se ejecuta desde dentro con `tests/test_api.py` y desde fuera con `cliente_externo.py`.
 - `registrar_pruebas.py` genera `docs/registro_pruebas.md`.
-- Pruebas automáticas: `python -m pytest -q` (109 pruebas, sin llamar a la API).
+- Pruebas automáticas: `python -m pytest -q` (168 pruebas, sin llamar a la API de Gemini).
+
+## Pruebas por componente
+
+Cada componente de la cadena tiene sus propias pruebas en `tests/parciales/`, que no usan red, claves ni Docker (lo comprueba `verificar_parciales.py`). `tests/parciales/test_cadena.py` prueba los componentes de a dos y la cadena completa, y `tests/parciales/test_contratos.py` las guardias de contrato.
+
+- `docs/pruebas_parciales.md` es el plan: una fila por componente, con su defecto de prueba y si se detectó.
+- `python verificar_defectos.py ARCHIVO "TEXTO_ACTUAL" "TEXTO_NUEVO" PRUEBA` introduce un defecto en una copia del proyecto y dice si la prueba lo ve. No modifica tu código.
+- `python verificar_parciales.py` comprueba el plan, las pruebas y su aislamiento (5 de 5).
+- `python diagnostico.py "mi pregunta"` ejecuta la cadena un paso a la vez y muestra lo que cada componente le entrega al siguiente.
+
+## Ejecución de extremo a extremo
+
+`escenarios.py` define 15 escenarios (una pregunta y lo esperado de la respuesta) en 8 categorías, y `ejecutar_escenarios.py` los ejecuta por la interfaz, como lo haría una persona. Se miden con el motor simulado para que el resultado sea el mismo en cada corrida:
+
+- macOS y Linux: `MODO_SIMULADO=1 docker compose up -d --build --wait`
+- Windows PowerShell: `$env:MODO_SIMULADO="1"; docker compose up -d --build --wait`
+
+Después, desde la raíz con el entorno de Python activo:
+
+```
+python ejecutar_escenarios.py --dos-veces
+python verificar_ejecucion.py
+```
+
+- `docs/bitacora_ajustes.md` guarda cada intento de mejora con su cifra de antes y de después, incluido el que se descartó.
+- `python verificar_ejecucion.py` comprueba que los escenarios están completos, que la bitácora es coherente con lo que da la solución hoy y que dos corridas dan lo mismo (5 de 5).
+
+## Registro de la ejecución
+
+`python registrar_ejecucion.py` genera `docs/registro_ejecucion.md` con la evidencia de una corrida: el commit del código, las imágenes, el motor usado, la versión del prompt, las cifras y una fila por escenario. Debajo de la zona automática hay tres secciones escritas a mano: qué se observó, qué no se probó y el siguiente paso.
+
+Se genera con el código ya confirmado en git y la composición levantada en modo simulado. `python verificar_registro.py` comprueba el documento (6 de 6): que el código no haya cambiado desde la ejecución, que las cifras coincidan con la tabla y que no haya secretos. Un registro de una ejecución con cambios sin confirmar queda marcado como tal y el verificador lo rechaza.
 
 ## Dependencias: por qué hay dos archivos
 
@@ -133,7 +168,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 
 - **Secretos:** la clave llega al contenedor solo por variable de entorno al arrancar; nunca se copia a la imagen ni al repositorio. `python buscar_secretos.py detector-duplicidad/api:0.4` lo comprueba también dentro de la imagen.
 - **Logs:** `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta.
-- **Inyección de prompt:** tres capas: roles separados, contexto delimitado como dato y un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`src/logging_rag.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`.
+- **Inyección de prompt:** tres capas. Primera, roles separados: la instrucción fija va en el mensaje `system` y la pregunta con el contexto en el mensaje `human` (`servicio/prompts.py`). Segunda, el contexto va delimitado entre `<contexto>` y `</contexto>` y se declara como dato. Tercera, un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`servicio/seguridad.py`, con los patrones de `src/logging_rag.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`, y el escenario E-13 lo comprueba de extremo a extremo.
 - **Errores:** todos salen con la misma forma (`codigo`, `mensaje` y, si aplica, `campos`), sin repetir lo que envió la persona y sin detalles internos.
 - **Supervisión humana y matriz de riesgos:** `src/grafo_supervision.py` y `docs/matriz_riesgos.md`.
 
@@ -142,6 +177,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 - `docs/ficha_diseno_funcional.md`: problema, requerimientos, alcance, arquitectura, criterios de aceptación y plan por hitos. Diagrama: `docs/diagrama_arquitectura_Gate3_PD.png`.
 - `docs/revision_alcance.md` y `docs/verificacion_cruzada.md`: registros de revisión.
 - `docs/registro_pruebas.md`: resultado de los 14 casos contra el servicio.
+- `docs/pruebas_parciales.md`, `docs/bitacora_ajustes.md` y `docs/registro_ejecucion.md`: el plan de pruebas por componente, la bitácora de ajustes y el registro de la ejecución de extremo a extremo.
 - `docs/decision-arquitectura.md`: elección del modelo y comparación de costo y latencia.
 - `docs/decision_personalizacion.md`: elección entre RAG, fine-tuning y PEFT.
 - `docs/registro_rate_limit.md`, `docs/limites_metrica.md`, `docs/limites_autonomia_agente.md`: límites medidos de la API, de la métrica y del agente.

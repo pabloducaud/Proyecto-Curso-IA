@@ -1,0 +1,161 @@
+# La cadena de mi servicio, separada en componentes que puedo probar uno por uno:
+#   buscar (recuperar) -> filtrar_fragmentos -> construir_prompt -> generar (modelo) -> empaquetar
+# Cada componente recibe y devuelve algo con una forma fija (su contrato, ver contratos.py).
+# Hay dos buscadores y dos modelos con la misma interfaz: los simulados no usan red ni clave
+# y los reales usan mi indice Chroma y Gemini.
+import re
+import unicodedata
+
+from servicio.contratos import Fragmento, exigir
+from servicio.prompts import PROMPT_RAG, SIN_INFORMACION
+from servicio.seguridad import filtrar_fragmentos, validar_pregunta
+
+# Reglas del buscador simulado: son la version corta de mi corpus, en memoria.
+# Cada regla apunta a un archivo real de corpus/ y lleva las palabras que la activan.
+REGLAS = [
+    {
+        "fuente": "medicamentos_dosis.md",
+        "palabras": ("paracetamol", "medicament", "dosis"),
+        "texto": "Un medicamento repetido el mismo dia no es duplicado si cada linea es una dosis en un "
+        "horario distinto; solo lo es con el mismo medicamento, la misma dosis y la misma hora.",
+    },
+    {
+        "fuente": "nombres_equivalentes.md",
+        "palabras": ("equivalente", "hemograma", "ecg", "electrocardiograma", "radiografia"),
+        "texto": "Dos nombres distintos pueden ser la misma prestacion, por ejemplo Electrocardiograma y ECG: "
+        "se decide con el catalogo de equivalencias y no con la coincidencia exacta de palabras.",
+    },
+    {
+        "fuente": "insumos_repetidos.md",
+        "palabras": ("insumo", "guante", "jeringa", "gasa"),
+        "texto": "Un insumo repetido es posible duplicado solo si coinciden el insumo, la cantidad y la hora.",
+    },
+    {
+        "fuente": "dia_cama.md",
+        "palabras": ("dia cama", "dias cama", "dia de hospitalizacion", "dias de hospitalizacion"),
+        "texto": "Cada dia cama se cobra una sola vez por paciente: dos lineas de dia cama en la misma fecha "
+        "son un duplicado de riesgo alto.",
+    },
+    {
+        "fuente": "niveles_riesgo.md",
+        "palabras": ("riesgo",),
+        "texto": "El riesgo de devolucion es alto si la duplicidad es evidente, medio si depende de una "
+        "interpretacion y bajo si el monto es pequeno.",
+    },
+]
+
+
+def sin_tildes(texto):
+    """Quito las tildes para que 'día' y 'dia' se busquen igual. Las palabras de REGLAS van sin tilde."""
+    descompuesto = unicodedata.normalize("NFD", texto)
+    return "".join(c for c in descompuesto if unicodedata.category(c) != "Mn")
+
+
+class BuscadorSimulado:
+    """Busca por palabras clave en REGLAS. Sin red ni clave."""
+
+    nombre = "simulado"
+
+    def buscar(self, pregunta):
+        consulta = sin_tildes(pregunta.lower())
+        return [
+            {"fuente": r["fuente"], "texto": r["texto"]}
+            for r in REGLAS
+            if any(palabra in consulta for palabra in r["palabras"])
+        ]
+
+
+class BuscadorChroma:
+    """Busca en mi indice Chroma y se queda con los fragmentos de relevancia suficiente."""
+
+    nombre = "chroma"
+
+    def __init__(self, vectorstore, k=3, umbral=0.5):
+        self.vectorstore = vectorstore
+        self.k = k
+        self.umbral = umbral
+
+    def buscar(self, pregunta):
+        recuperador = self.vectorstore.as_retriever(
+            search_type="similarity_score_threshold",
+            search_kwargs={"k": self.k, "score_threshold": self.umbral},
+        )
+        documentos = recuperador.invoke(pregunta)
+        return [
+            {"fuente": d.metadata.get("fuente", "desconocida"), "texto": d.page_content}
+            for d in documentos
+        ]
+
+
+def construir_prompt(pregunta, fragmentos):
+    """Armo los dos mensajes (system y human) numerando cada fragmento para poder citarlo."""
+    contexto = "\n\n".join(f"[{i}] {f['texto']}" for i, f in enumerate(fragmentos, start=1))
+    return PROMPT_RAG.invoke({"contexto": contexto, "pregunta": pregunta})
+
+
+class ModeloSimulado:
+    """Hace de modelo sin red ni clave: cita la primera linea del contexto, o todas si la
+    instruccion del sistema pide usar todo el contexto."""
+
+    nombre = "simulado"
+
+    def generar(self, prompt):
+        sistema, humano = (m.content for m in prompt.to_messages())
+        contexto = humano.partition("<contexto>\n")[2].partition("\n</contexto>")[0]
+        lineas = re.findall(r"^\[(\d+)\] (.+)$", contexto, re.MULTILINE)
+        if not lineas:
+            return SIN_INFORMACION
+        if "todo el contexto" in sistema:
+            return " ".join(f"{texto} [{numero}]" for numero, texto in lineas)
+        numero, texto = lineas[0]
+        return f"{texto} [{numero}]"
+
+
+def texto_de(contenido):
+    """Gemini a veces devuelve el contenido como lista de partes; lo dejo siempre como texto."""
+    if isinstance(contenido, list):
+        return "".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in contenido)
+    return contenido
+
+
+class ModeloReal:
+    """Envuelve al modelo de chat real (Gemini) con la misma interfaz que el simulado."""
+
+    nombre = "real"
+
+    def __init__(self, llm):
+        self.llm = llm
+
+    def generar(self, prompt):
+        return texto_de(self.llm.invoke(prompt).content)
+
+
+def empaquetar(texto, fragmentos):
+    """Devuelvo (texto, fuentes): las fuentes son los documentos que el texto cito, sin repetir.
+    Si no cito ninguno, no hay respuesta fiable y respondo siempre el mismo mensaje fijo."""
+    fuentes = []
+    for numero in (int(n) for n in re.findall(r"\[(\d+)\]", texto)):
+        if 1 <= numero <= len(fragmentos):
+            fuente = fragmentos[numero - 1]["fuente"]
+            if fuente not in fuentes:
+                fuentes.append(fuente)
+    if not fuentes:
+        return SIN_INFORMACION, []
+    return texto.strip(), fuentes
+
+
+def ejecutar(pregunta, buscador=None, modelo=None):
+    """La cadena completa. Por omision usa los componentes simulados."""
+    buscador = buscador or BuscadorSimulado()
+    modelo = modelo or ModeloSimulado()
+    validar_pregunta(pregunta)
+    fragmentos = buscador.buscar(pregunta)
+    exigir(list[Fragmento], fragmentos, "buscar")
+    fragmentos, _ = filtrar_fragmentos(fragmentos)
+    if not fragmentos:
+        # sin contexto no llamo al modelo: ahorro tokens y evito que invente
+        return SIN_INFORMACION, []
+    prompt = construir_prompt(pregunta, fragmentos)
+    texto = modelo.generar(prompt)
+    exigir(str, texto, "generar")
+    return empaquetar(texto, fragmentos)

@@ -48,6 +48,20 @@ def archivos():
     return [p for p in rutas if p.is_file() and p.suffix.lower() not in SUFIJOS_BINARIOS]
 
 
+def texto_con_secretos(texto):
+    """Digo si un texto trae algo con forma de secreto. Lo usan el generador y el verificador del registro,
+    con las mismas reglas que el buscador: ignoro referencias a otras variables y las heredadas de la base."""
+    if CLAVE_GOOGLE.search(texto):
+        return True
+    for linea in texto.splitlines():
+        for m in ASIGNACION.finditer(linea):
+            if m.group(1) in HEREDADAS_DE_LA_BASE:
+                continue
+            if not es_referencia(m.group(2)):
+                return True
+    return False
+
+
 def buscar_en_archivos():
     hallazgos = []
     for ruta in archivos():
