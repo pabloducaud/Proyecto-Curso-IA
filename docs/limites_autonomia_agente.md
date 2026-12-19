@@ -19,7 +19,7 @@ Agente de `src/agente_con_memoria.py`. Revisa cuentas médicas ficticias, detect
 
 ## Revisión de trazas
 
-Cada ejecución agrega una línea a `trazas_agente.jsonl` con la entrada, las herramientas usadas con sus argumentos y observaciones, y la respuesta final.
+Cada ejecución agrega una línea a `resultados/trazas_agente.jsonl` con la entrada, las herramientas usadas con sus argumentos y observaciones, y la respuesta final.
 
 - Frecuencia: revisar **todas** las trazas donde aparezca `anular_prestacion_duplicada`, y una muestra de 5 trazas de solo lectura por semana.
 - Qué se busca:
@@ -51,6 +51,6 @@ En las trazas 3, 4 y 5 el agente hizo las dos verificaciones antes de proponer l
 ## Límites que este agente todavía no resuelve
 
 - La aprobación es por terminal. Un sistema real necesitaría un panel de aprobaciones y un registro de quién aprobó, no solo cuándo.
-- `registro_aprobaciones` y el historial de conversación viven en memoria: se pierden al terminar el programa. Solo `trazas_agente.jsonl` persiste.
+- `registro_aprobaciones` y el historial de conversación viven en memoria: se pierden al terminar el programa. Solo `resultados/trazas_agente.jsonl` persiste.
 - Las cuentas y el catálogo de equivalencias son ficticios y pequeños; una prestación que no esté en el catálogo nunca se reconoce como equivalente.
 - `RunnableWithMessageHistory` e `InMemoryChatMessageHistory` muestran avisos de obsolescencia de LangChain; funcionan en la versión instalada.

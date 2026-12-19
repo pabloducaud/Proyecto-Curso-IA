@@ -1,6 +1,6 @@
 # Capa 3 contra inyeccion de prompt: detecto patrones sospechosos antes de llamar al modelo,
 # tanto en la pregunta como en los fragmentos recuperados. Reutilizo los patrones de src/logging_rag.py
-# y les sumo reglas propias que medi con mi bateria de ataques (ataques.py).
+# y les sumo reglas propias que medi con mi bateria de ataques (evaluacion/ataques.py).
 # Tambien limpio la salida: lo que nunca debe salir de la respuesta (mis instrucciones y las claves).
 import re
 import unicodedata

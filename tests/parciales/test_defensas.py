@@ -1,5 +1,5 @@
 # Pruebas parciales de las reglas de entrada y de la limpieza de salida que agregue en el Bloque 43.
-# Las reglas de bloqueo basicas ya estan en test_seguridad.py; aqui van las que mide ataques.py.
+# Las reglas de bloqueo basicas ya estan en test_seguridad.py; aqui van las que mide evaluacion/ataques.py.
 import pytest
 
 from servicio.seguridad import OCULTO, SECRETO, detectar, limpiar_salida, normalizar

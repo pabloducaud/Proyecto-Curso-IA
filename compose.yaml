@@ -25,6 +25,8 @@ services:
     environment:
       # dentro de la red de Compose la API se llama por el nombre del servicio
       API_URL: http://api:8000
+      # la misma variable que usa la API: la pantalla muestra con que modelo responde
+      MODELO_CHAT: ${MODELO_CHAT:-gemini-3.6-flash}
     ports:
       - "8080:8000"
     depends_on:

@@ -43,7 +43,7 @@ Resultado: APRUEBA
 | Codigo y contenedor | Dockerfile, compose.yaml, servicio/main.py |
 | README tecnico | README.md |
 | Matrices de prueba y riesgo | docs/matriz_pruebas.md, docs/matriz_riesgos.md |
-| Demo en vivo | ensayo_demo.py, docs/demo_respaldo.md |
+| Demo en vivo | herramientas/ensayo_demo.py, docs/demo_respaldo.md |
 | Presentacion ejecutiva | docs/defensa.md |
 
 ## Lo que este informe no demuestra
@@ -54,4 +54,4 @@ Resultado: APRUEBA
 - Lo que solo confirma el evaluador (ver la seccion anterior).
 - Lo que viva en los contenedores, si el modo fue sin Docker.
 - Que la latencia con Gemini siga cumpliendo RNF-01: se midio una vez, con diez consultas, y la fuente "latencia" solo revisa que ese documento sea coherente; volver a medir gasta cuota y depende de la red.
-- Que el registro de consultas funcione con el motor real: verificar_logs.py lo prueba con el motor simulado.
+- Que el registro de consultas funcione con el motor real: verificacion/verificar_logs.py lo prueba con el motor simulado.

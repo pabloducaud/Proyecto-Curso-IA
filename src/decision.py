@@ -35,7 +35,7 @@ respuestas_mi_caso = {
     # El corpus de reglas (corpus/*.md) se creo el 29-11-2026 y no tiene historial de cambios:
     # no puedo mostrar 1 cambio al mes. Es la respuesta en la que mas dudo (ver sensibilidad).
     "informacion_cambia_seguido": False,
-    # En resultados_metricas.json, 7 de 20 respuestas (35 %) tienen un riesgo distinto al de la
+    # En resultados/resultados_metricas.json, 7 de 20 respuestas (35 %) tienen un riesgo distinto al de la
     # referencia, y las 7 dicen "alto". El umbral del curso es 3 de 20.
     "problema_de_formato_o_tono": True,
     # src/dataset_tuning.py tiene 16 ejemplos etiquetados: menos de los 200 del criterio.

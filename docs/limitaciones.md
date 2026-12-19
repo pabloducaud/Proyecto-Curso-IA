@@ -1,6 +1,6 @@
 # Limitaciones conocidas
 
-Lo que el servicio no hace, dónde se descubrió y qué se decidió. Cada fila apunta a su origen (el lugar del proyecto que la declara), al riesgo de `docs/matriz_riesgos.md` que la cubre y a la decisión de `docs/decisiones.md` que la explica. `python verificar_decisiones.py` comprueba que no falte ninguna limitación declarada en el código ni sobre una que nadie declaró.
+Lo que el servicio no hace, dónde se descubrió y qué se decidió. Cada fila apunta a su origen (el lugar del proyecto que la declara), al riesgo de `docs/matriz_riesgos.md` que la cubre y a la decisión de `docs/decisiones.md` que la explica. `python -m verificacion.verificar_decisiones` comprueba que no falte ninguna limitación declarada en el código ni sobre una que nadie declaró.
 
 | ID | Qué no hace | Origen | Riesgo | Efecto | Qué se decidió |
 |----|-------------|--------|--------|--------|----------------|

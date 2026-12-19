@@ -1,5 +1,5 @@
-# diagnostico.py --fragmentos muestra cada fragmento recuperado con su fuente y su texto (R6 de la lista del curso).
-import diagnostico
+# herramientas/diagnostico.py --fragmentos muestra cada fragmento recuperado con su fuente y su texto (R6 de la lista del curso).
+from herramientas import diagnostico
 
 
 def test_con_fragmentos_muestra_la_fuente_y_el_texto_de_cada_uno(capsys):

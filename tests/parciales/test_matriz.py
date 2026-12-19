@@ -2,7 +2,7 @@
 # Uso una respuesta falsa armada a mano, asi no dependo del servicio ni de la red.
 from types import SimpleNamespace
 
-from ejecutar_matriz import huella, motivos_de_falla
+from herramientas.ejecutar_matriz import huella, motivos_de_falla
 
 
 def respuesta(estado, texto, datos=None):

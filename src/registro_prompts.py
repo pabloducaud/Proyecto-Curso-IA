@@ -78,7 +78,7 @@ if __name__ == "__main__":
     v1, v2 = registro.versiones
     print("huellas distintas?", v1["huella"] != v2["huella"])
     print("ultima:", registro.ultima("prompt_rag_auditoria")["huella"])
-    # La huella del prompt de sistema es la que aparece como "version_prompt" en rag_logs.jsonl
+    # La huella del prompt de sistema es la que aparece como "version_prompt" en resultados/rag_logs.jsonl
     print("huella del prompt de sistema (campo version_prompt de los logs):", huella_prompt(PROMPT_SISTEMA))
 
     print("\n--- diff entre version 1 y version 2 (primeras 25 lineas) ---")

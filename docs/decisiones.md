@@ -62,9 +62,9 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 
 - **Estado:** vigente
 - **Contexto:** Un documento escrito a mano se desactualiza sin que nadie lo note, y los ejemplos que no se ejecutan terminan mintiendo.
-- **Decisión:** `docs/api.md` sale de ejecutar ejemplos contra el servicio, con un entorno fijo, y `python generar_api_md.py --comprobar` avisa si está viejo.
+- **Decisión:** `docs/api.md` sale de ejecutar ejemplos contra el servicio, con un entorno fijo, y `python -m herramientas.generar_api_md --comprobar` avisa si está viejo.
 - **Alternativas descartadas:** Escribirlo a mano. Usar solo `/docs` de FastAPI: no explica los casos, los errores ni las reglas del análisis.
-- **Costo:** Cada operación nueva exige al menos un ejemplo, y lo que no sale del contrato, como el significado de los campos de `/salud`, se escribe a mano en `ejemplos_api.py`.
+- **Costo:** Cada operación nueva exige al menos un ejemplo, y lo que no sale del contrato, como el significado de los campos de `/salud`, se escribe a mano en `evaluacion/ejemplos_api.py`.
 
 ## D-09 Registro de cada consulta, sin guardar su texto
 

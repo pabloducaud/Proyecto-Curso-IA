@@ -1,5 +1,5 @@
-# Pruebas de las funciones de verificar_decisiones.py.
-import verificar_decisiones as v
+# Pruebas de las funciones de verificacion/verificar_decisiones.py.
+from verificacion import verificar_decisiones as v
 
 
 def test_las_decisiones_se_leen_con_sus_campos():

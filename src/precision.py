@@ -169,7 +169,7 @@ SYSTEM_INSTRUCTION = (
 
 def main():
     raiz = Path(__file__).resolve().parents[1]
-    ruta_resultados = raiz / "resultados_metricas.json"
+    ruta_resultados = raiz / "resultados/resultados_metricas.json"
 
     # Recupero las respuestas guardadas en una ejecucion anterior.
     if ruta_resultados.exists():

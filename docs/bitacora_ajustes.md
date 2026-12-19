@@ -1,6 +1,6 @@
 # Bitácora de ajustes
 
-Cada fila es un intento de mejorar la ejecución de extremo a extremo (18-12-2026). Se mide siempre con los mismos escenarios (`escenarios.py`), por la interfaz y con el motor simulado, después de reconstruir la composición. Antes de cada cambio se escribió la prueba parcial que lo exige y se comprobó que fallaba.
+Cada fila es un intento de mejorar la ejecución de extremo a extremo (18-12-2026). Se mide siempre con los mismos escenarios (`evaluacion/escenarios.py`), por la interfaz y con el motor simulado, después de reconstruir la composición. Antes de cada cambio se escribió la prueba parcial que lo exige y se comprobó que fallaba.
 
 | Iteración | Qué falló | Palanca | Cambio | Antes | Después | Decisión |
 |---|---|---|---|---|---|---|

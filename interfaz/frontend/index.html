@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de duplicidad de prestaciones</title>
+<link rel="stylesheet" href="/frontend/estilos.css">
+</head>
+<body>
+<header>
+  <button class="inicio" data-ir="portada">Detector de duplicidad de prestaciones</button>
+  <span id="estado-motor" class="estado-motor"></span>
+</header>
+
+<main>
+  <section id="portada" class="portada">
+    <div class="icono" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/></svg>
+    </div>
+    <h1>Detector de duplicidad de prestaciones</h1>
+    <p>Analiza una cuenta médica para encontrar prestaciones cobradas dos veces, o resuelve dudas sobre las reglas de duplicidad y sus hallazgos.</p>
+    <div class="opciones">
+      <button class="opcion" data-ir="analisis">📄 Analizar cuenta médica</button>
+      <button class="opcion" data-ir="consulta">💬 Consultar hallazgos</button>
+    </div>
+  </section>
+
+  <section id="analisis" hidden>
+    <button class="volver" data-ir="portada">← Volver</button>
+    <h2>Analizar cuenta médica</h2>
+    <p class="ayuda">Sube un archivo CSV con una fila por prestación. La primera fila debe traer los títulos de las columnas: <b>nombre</b>, <b>fecha</b> (dd-mm-aaaa), <b>hora</b> (HH:MM, opcional) y <b>cantidad</b> (obligatoria, porque una misma prestación con otra cantidad no siempre es un duplicado). Las columnas pueden ir en cualquier orden. Desde Excel, usa Guardar como → "CSV (delimitado por comas)". Usa datos ficticios.</p>
+    <div class="acciones">
+      <button class="boton" id="elegir">Elegir archivo CSV</button>
+      <button class="boton secundario" id="ejemplo">Analizar cuenta de ejemplo</button>
+      <a href="/ejemplo.csv">Descargar ejemplo</a>
+      <input type="file" id="archivo" accept=".csv,text/csv" hidden>
+    </div>
+    <div id="zona" class="zona">Cuenta de ejemplo. Descárgala para ver su formato y crear tu archivo CSV con las mismas columnas o presiona el botón "Analizar cuenta de ejemplo" para analizar la cuenta médica precargada.</div>
+    <div id="resultado"></div>
+  </section>
+
+  <section id="consulta" hidden>
+    <button class="volver" data-ir="portada">← Volver</button>
+    <h2>Consultar hallazgos</h2>
+    <p class="ayuda">Escribe con tus palabras una duda sobre un cobro, por ejemplo una línea de tu cuenta, y la respuesta te dirá qué regla aplica y de qué documento sale. Si las reglas no lo cubren, lo dice.</p>
+    <p id="aviso-motor" class="aviso" hidden><b>Motor simulado:</b> responde sin clave ni costo, pero solo reconoce algunas palabras clave (paracetamol, hemograma, día cama, guantes, riesgo...), así que varias preguntas responden "No encuentro". Para que responda con Gemini, levanta el servicio sin <code>MODO_SIMULADO=1</code>.</p>
+    <div class="chat">
+      <form id="formulario">
+        <input id="pregunta" placeholder="Ej.: ¿cobrar dos ECG el mismo día es un duplicado?" maxlength="500" autocomplete="off">
+        <button class="boton" type="submit">Enviar</button>
+      </form>
+    </div>
+    <div id="conversacion"></div>
+    <p class="temas-titulo">¿No sabes qué preguntar? Elige un tema y se envía una pregunta de ejemplo:</p>
+    <div id="sugeridas" class="sugeridas"></div>
+    <small class="nota">Las respuestas se apoyan en documentos de reglas y pueden no ser exactas: ante una duda, revisa la cuenta en su fuente original.</small>
+  </section>
+</main>
+
+<script src="/frontend/app.js"></script>
+</body>
+</html>

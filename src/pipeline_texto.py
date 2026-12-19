@@ -6,7 +6,7 @@ from .pipeline_limpieza import procesar_texto
 
 # Comparo la coincidencia de palabras sobre texto crudo y sobre texto procesado.
 # Uso las respuestas reales que precision.py ya genero con consultar_modelo
-# y guardo en resultados_metricas.json (asi no gasto cuota otra vez).
+# y guardo en resultados/resultados_metricas.json (asi no gasto cuota otra vez).
 
 
 def coincidencia(tokens_referencia, tokens_respuesta):
@@ -18,10 +18,10 @@ def coincidencia(tokens_referencia, tokens_respuesta):
 
 def main():
     raiz = Path(__file__).resolve().parents[1]
-    ruta_resultados = raiz / "resultados_metricas.json"
+    ruta_resultados = raiz / "resultados/resultados_metricas.json"
 
     if not ruta_resultados.exists():
-        print("Todavía no existe resultados_metricas.json.")
+        print("Todavía no existe resultados/resultados_metricas.json.")
         print("Ejecuta primero: python -m src.precision")
         return
 

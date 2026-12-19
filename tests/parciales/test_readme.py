@@ -1,5 +1,5 @@
-# Pruebas de las funciones de verificar_readme.py: la herramienta con la que reviso mi README tambien se prueba.
-import verificar_readme as v
+# Pruebas de las funciones de verificacion/verificar_readme.py: la herramienta con la que reviso mi README tambien se prueba.
+from verificacion import verificar_readme as v
 
 BASE = """# Proyecto
 
@@ -79,7 +79,7 @@ def test_contrato_cada_regla_devuelve_un_par_booleano_y_texto():
     for resultado in (
         v.secciones_presentes(BASE),
         v.rutas_validas("`README.md`"),
-        v.comandos_validos("`python verificar_readme.py`"),
+        v.comandos_validos("`python -m verificacion.verificar_readme`"),
         v.sin_secretos("nada"),
     ):
         ok, evidencia = resultado

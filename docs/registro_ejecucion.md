@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 19-12-2026 01:47:22 |
-| Commit del código | 15f1fe2 (sin cambios) |
+| Fecha (UTC) | 19-12-2026 21:57:10 |
+| Commit del código | 0d84bff (con cambios sin confirmar) |
 | Python | 3.12.10 |
 | Imágenes | api: detector-duplicidad/api:0.4 (healthy), interfaz: detector-duplicidad/interfaz:0.1 (healthy) |
 | Versión del prompt | rag_v2 |
@@ -24,7 +24,7 @@
 ## Resultados
 
 - Escenarios: 15 de 15 cumplidos (por la interfaz).
-- Pruebas automáticas: 331 pasan, 0 fallan.
+- Pruebas automáticas: 361 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
@@ -56,4 +56,4 @@ El modelo real y la recuperación con embeddings. Esta ejecución usó BuscadorS
 
 ## Siguiente paso
 
-Agregar a escenarios.py controles nuevos con vocabulario que todavía no se haya usado, por ejemplo "internación" o "cargo repetido", y repetir la ejecución para ver si la búsqueda por palabras clave generaliza.
+Agregar a evaluacion/escenarios.py controles nuevos con vocabulario que todavía no se haya usado, por ejemplo "internación" o "cargo repetido", y repetir la ejecución para ver si la búsqueda por palabras clave generaliza.

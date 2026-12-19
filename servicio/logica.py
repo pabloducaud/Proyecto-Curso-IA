@@ -41,7 +41,8 @@ def _obtener_motor_real():
         vectorstore, _ = indexar_corpus(crear_chunks(cargar_corpus()))
         _motor_real = (
             cadena.BuscadorChroma(vectorstore, k=K, umbral=UMBRAL_RELEVANCIA),
-            cadena.ModeloReal(ChatGoogleGenerativeAI(model=MODELO, temperature=0)),
+            # sin temperature: gemini-3.6-flash usa valores de muestreo fijos, la ignora y deja un aviso en cada consulta
+            cadena.ModeloReal(ChatGoogleGenerativeAI(model=MODELO)),
         )
     return _motor_real
 

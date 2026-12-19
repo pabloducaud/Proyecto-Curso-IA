@@ -7,7 +7,7 @@ Resultado: cumple (10 de 10 por debajo de 8 s)
 Mediana: 5174 ms. Máxima: 6410 ms.
 Costo estimado de las 10 consultas: 0.020705 USD (solo la generación, sin el embedding de la pregunta).
 
-Cómo se midió: el servicio se calentó antes (como al arrancar) y cada pregunta se envió una vez a `/consulta`, en memoria, con el motor real. El tiempo es el de pared de cada respuesta. Se repite con `python medir_latencia.py --real --escribir`, que gasta cerca de 9 llamadas a Gemini.
+Cómo se midió: el servicio se calentó antes (como al arrancar) y cada pregunta se envió una vez a `/consulta`, en memoria, con el motor real. El tiempo es el de pared de cada respuesta. Se repite con `python -m herramientas.medir_latencia --real --escribir`, que gasta cerca de 9 llamadas a Gemini.
 
 | N | Pregunta | HTTP | Latencia (ms) | Etapa más lenta | Tokens de entrada | Tokens de salida | Costo (USD) |
 |---|----------|------|---------------|-----------------|-------------------|------------------|-------------|

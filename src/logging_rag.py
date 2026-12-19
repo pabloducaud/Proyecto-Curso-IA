@@ -19,7 +19,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 #                       python -m src.logging_rag real   -> mi indice real + Gemini (1 embedding + 1 generacion)
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_LOGS = RAIZ / "rag_logs.jsonl"
+RUTA_LOGS = RAIZ / "resultados/rag_logs.jsonl"
 
 trace_id_var = contextvars.ContextVar("trace_id", default=None)
 
@@ -208,7 +208,7 @@ if __name__ == "__main__":
 
     modo = sys.argv[1] if len(sys.argv) > 1 else "demo"
     # Los logs de prueba van a otro archivo, para no mezclarlos con corridas reales.
-    configurar_logging(RAIZ / "rag_logs_demo.jsonl" if modo == "demo" else RUTA_LOGS)
+    configurar_logging(RAIZ / "resultados/rag_logs_demo.jsonl" if modo == "demo" else RUTA_LOGS)
 
     if modo == "demo":
         # Indice temporal con mi corpus + un "ticket" con un intento de inyeccion.

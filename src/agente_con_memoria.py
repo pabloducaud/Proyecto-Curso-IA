@@ -37,7 +37,7 @@ from .agente_con_herramientas import (
 # calcular_diferencia_horas. Herramienta de riesgo alto: anular_prestacion_duplicada (pide aprobacion humana).
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_TRAZAS = RAIZ / "trazas_agente.jsonl"
+RUTA_TRAZAS = RAIZ / "resultados/trazas_agente.jsonl"
 
 
 #=== Persistencia y Analisis de Trazabilidad ===

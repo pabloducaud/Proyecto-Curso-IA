@@ -16,7 +16,7 @@ from .rag_indexer import PROMPT_TEMPLATE, cargar_vectorstore, crear_embeddings, 
 #                       python -m src.registro_rag <modelo>
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_REGISTRO = RAIZ / "registro_latencia_costo_rag.jsonl"
+RUTA_REGISTRO = RAIZ / "resultados/registro_latencia_costo_rag.jsonl"
 MODELO = "gemini-3.6-flash"
 
 # Precios oficiales por token (ai.google.dev/gemini-api/docs/pricing, oct 2026, vigentes hasta 31-12-2026),

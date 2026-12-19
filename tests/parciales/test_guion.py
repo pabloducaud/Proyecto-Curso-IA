@@ -1,7 +1,7 @@
-# Pruebas de medir_guion.py: cada una parte del guion real y le provoca un fallo para ver que el medidor lo nombra.
+# Pruebas de herramientas/medir_guion.py: cada una parte del guion real y le provoca un fallo para ver que el medidor lo nombra.
 import re
 
-import medir_guion as m
+from herramientas import medir_guion as m
 
 TEXTO = m.GUION.read_text(encoding="utf-8")
 DICE = int(re.search(r"(\d+)\s+pruebas", TEXTO).group(1))
@@ -29,7 +29,7 @@ def test_una_seccion_que_no_cabe_en_su_tiempo_falla():
 
 
 def test_un_tiempo_que_no_suma_cinco_falla():
-    ok, evidencia = m.secciones_y_tiempo(TEXTO.replace("## 2. Arquitectura (1 min)", "## 2. Arquitectura (2 min)"))
+    ok, evidencia = m.secciones_y_tiempo(TEXTO.replace("## 2. Arquitectura (1.5 min)", "## 2. Arquitectura (2.5 min)"))
     assert not ok
     assert "6" in evidencia
 

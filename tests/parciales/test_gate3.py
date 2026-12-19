@@ -1,9 +1,9 @@
-# Pruebas de rubrica_gate3.py y verificar_gate3.py. No ejecutan ninguna fuente: tardarian y dependerian del entorno.
+# Pruebas de gobernanza/rubrica_gate3.py y verificacion/verificar_gate3.py. No ejecutan ninguna fuente: tardarian y dependerian del entorno.
 # Prueban las funciones puras con resultados inventados.
 from pathlib import Path
 
-import rubrica_gate3 as r
-import verificar_gate3 as g
+from gobernanza import rubrica_gate3 as r
+from verificacion import verificar_gate3 as g
 
 
 def perfectos():

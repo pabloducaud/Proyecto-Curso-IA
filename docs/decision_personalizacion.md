@@ -2,7 +2,7 @@
 
 ## 1. El problema
 
-El detector no calibra bien el nivel de riesgo de devolución. En las 20 respuestas de `resultados_metricas.json` (Bloque 17), 7 (35 %) tienen un riesgo distinto al de la referencia, y las 7 dicen "alto": tres casos de riesgo medio (4, 8 y 12), uno de riesgo bajo (5), uno de riesgo medio con tres líneas iguales (19) y dos casos sin duplicado (9 y 15). El modelo sí reconoce qué es una duplicidad; lo que falla es la consistencia del juicio, siempre inclinado hacia "alto".
+El detector no calibra bien el nivel de riesgo de devolución. En las 20 respuestas de `resultados/resultados_metricas.json` (Bloque 17), 7 (35 %) tienen un riesgo distinto al de la referencia, y las 7 dicen "alto": tres casos de riesgo medio (4, 8 y 12), uno de riesgo bajo (5), uno de riesgo medio con tres líneas iguales (19) y dos casos sin duplicado (9 y 15). El modelo sí reconoce qué es una duplicidad; lo que falla es la consistencia del juicio, siempre inclinado hacia "alto".
 
 El formato de salida no es el problema: `src/main.py` ya obliga a responder en JSON con `response_schema`, sin entrenar nada.
 

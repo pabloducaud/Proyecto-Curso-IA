@@ -1,6 +1,6 @@
 # Plan de pruebas parciales
 
-Cada componente de la cadena (ver `servicio/cadena.py`) se prueba solo, sin red, sin clave y sin Docker. La columna "Detectado" refleja lo que mostró `verificar_defectos.py` al introducir el defecto en una copia del proyecto (18-12-2026).
+Cada componente de la cadena (ver `servicio/cadena.py`) se prueba solo, sin red, sin clave y sin Docker. La columna "Detectado" refleja lo que mostró `verificacion/verificar_defectos.py` al introducir el defecto en una copia del proyecto (18-12-2026).
 
 | Componente | Entrada | Salida | Doble | Archivo | Defecto introducido | Detectado |
 |---|---|---|---|---|---|---|
@@ -17,12 +17,12 @@ Cada componente de la cadena (ver `servicio/cadena.py`) se prueba solo, sin red,
 Desde la raíz del repositorio, con el entorno de Python activo:
 
 ```
-python verificar_defectos.py servicio/seguridad.py 'if detectar_inyeccion(pregunta):' 'if False:' tests/parciales/test_seguridad.py
-python verificar_defectos.py servicio/cadena.py 'if fuente not in fuentes:' 'if True:' tests/parciales/test_empaquetar.py
-python verificar_defectos.py servicio/config.py 'if not clave:' 'if False:' tests/parciales/test_config.py
+python -m verificacion.verificar_defectos servicio/seguridad.py 'if detectar_inyeccion(pregunta):' 'if False:' tests/parciales/test_seguridad.py
+python -m verificacion.verificar_defectos servicio/cadena.py 'if fuente not in fuentes:' 'if True:' tests/parciales/test_empaquetar.py
+python -m verificacion.verificar_defectos servicio/config.py 'if not clave:' 'if False:' tests/parciales/test_config.py
 ```
 
-Los otros cuatro defectos llevan comillas dobles dentro del texto, así que en PowerShell conviene llamarlos desde Python con la función `main` de `verificar_defectos.py`, pasando los cuatro textos como cadenas.
+Los otros cuatro defectos llevan comillas dobles dentro del texto, así que en PowerShell conviene llamarlos desde Python con la función `main` de `verificacion/verificar_defectos.py`, pasando los cuatro textos como cadenas.
 
 ## Qué se observó
 

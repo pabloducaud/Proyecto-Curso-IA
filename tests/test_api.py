@@ -2,7 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from casos import CASOS, ejecutar_caso
+from evaluacion.casos import CASOS, ejecutar_caso
 from servicio.main import app
 
 # raise_server_exceptions=False: una excepcion interna se convierte en un 500, como en el servicio real

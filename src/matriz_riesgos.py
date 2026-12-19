@@ -6,7 +6,7 @@ from pathlib import Path
 # Genera tambien docs/matriz_riesgos.md, para leerla sin ejecutar codigo.
 
 RAIZ = Path(__file__).resolve().parents[1]
-# Desde el Bloque 43 la matriz vigente es riesgos.py (docs/matriz_riesgos.md); esta queda como la del Modulo 2
+# Desde el Bloque 43 la matriz vigente es gobernanza/riesgos.py (docs/matriz_riesgos.md); esta queda como la del Modulo 2
 RUTA_DOCUMENTO = RAIZ / "docs" / "matriz_riesgos_modulo2.md"
 
 
@@ -40,12 +40,12 @@ def esta_en_el_limite(probabilidad, impacto):
 mis_riesgos = [
     {"riesgo": "Anular una prestacion que no estaba duplicada (falso positivo) y perder ese ingreso",
      "probabilidad": 3, "impacto": 5,
-     "evidencia": "En resultados_metricas.json el modelo marco como duplicados 2 casos que no lo eran (casos 9 y 15)",
+     "evidencia": "En resultados/resultados_metricas.json el modelo marco como duplicados 2 casos que no lo eran (casos 9 y 15)",
      "mitigacion": "La anulacion es una herramienta de riesgo alto que exige aprobacion y deja registro (Bloque 23)",
      "supervision": "esperar_aprobacion() antes de anular_prestacion_duplicada en src/agente_con_memoria.py; sin respuesta en 60 s se rechaza"},
     {"riesgo": "Datos de pacientes de una cuenta medica expuestos en logs o trazas",
      "probabilidad": 3, "impacto": 5,
-     "evidencia": "trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella",
+     "evidencia": "resultados/trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella",
      "mitigacion": "logging_rag.py y agente_con_memoria.py registran solo longitudes, huellas, ids y fuentes, verificado por prueba (Bloque 31 y Gate 2)",
      "supervision": "Solo el equipo de auditoria lee los logs; guardar contenido completo para un incidente requiere aprobacion de la jefatura"},
     {"riesgo": "Nivel de riesgo de devolucion mal calibrado (sesgo hacia 'alto') que desordena la priorizacion",
@@ -55,12 +55,12 @@ mis_riesgos = [
      "supervision": "El auditor ve el motivo antes de aprobar cada anulacion (Bloque 23) y revisa una muestra de 10 casos con la rubrica del Bloque 17"},
     {"riesgo": "Activar un cambio de prompt sin revision que empeore las respuestas",
      "probabilidad": 3, "impacto": 4,
-     "evidencia": "El prompt ya cambio una vez (Bloque 26 a Bloque 31); cada consulta registra version_prompt en rag_logs.jsonl",
+     "evidencia": "El prompt ya cambio una vez (Bloque 26 a Bloque 31); cada consulta registra version_prompt en resultados/rag_logs.jsonl",
      "mitigacion": "Registro de versiones con huella, modelo y diff (Bloque 32)",
      "supervision": "interrupt() en src/grafo_supervision.py: la version nueva no se activa sin Command(resume=True)"},
     {"riesgo": "Inyeccion de prompt via un documento indexado (por ejemplo, un reclamo de aseguradora)",
      "probabilidad": 2, "impacto": 4,
-     "evidencia": "Hoy el corpus lo escribe el equipo de auditoria; el ensayo con un ticket inyectado fue descartado (rag_logs_demo.jsonl)",
+     "evidencia": "Hoy el corpus lo escribe el equipo de auditoria; el ensayo con un ticket inyectado fue descartado (resultados/rag_logs_demo.jsonl)",
      "mitigacion": "Roles separados, contexto delimitado y filtro de patrones antes del prompt (Bloque 31)",
      "supervision": ""},
     {"riesgo": "La respuesta usa una regla desactualizada porque el indice no se actualizo",

@@ -51,7 +51,7 @@ def consultar(pregunta, vectorstore, modelo, k=3, nombre_modelo=MODELO):
 
 
 def ejecutar_servicio(pregunta, vectorstore, modelo, k=3):
-    """Forma corta que usa test_gate2.py: devuelvo (respuesta, fuentes)."""
+    """Forma corta que usa verificacion/test_gate2.py: devuelvo (respuesta, fuentes)."""
     resultado = consultar(pregunta, vectorstore, modelo, k=k)
     return resultado["respuesta"], resultado["fuentes"]
 

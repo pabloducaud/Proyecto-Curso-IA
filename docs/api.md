@@ -1,6 +1,6 @@
 # Referencia de la API
 
-Generado por `generar_api_md.py`: cada respuesta es la que el servicio devuelve. No se edita a mano.
+Generado por `herramientas/generar_api_md.py`: cada respuesta es la que el servicio devuelve. No se edita a mano.
 Los ejemplos se obtienen con el motor simulado (`MODO_SIMULADO=1`), sin clave y con `ENTORNO=desarrollo`, salvo los que dicen otra cosa.
 
 Los bloques de curl funcionan en macOS, Linux y Git Bash. En Windows PowerShell, `curl` es otro comando y fallan: usa el bloque de Python que va debajo de cada uno.

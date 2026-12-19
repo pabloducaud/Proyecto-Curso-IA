@@ -1,7 +1,7 @@
 # Pruebas de las funciones que registran y verifican mi prueba de transferencia.
-import registrar_transferencia as reg
-import transferencia as t
-import verificar_transferencia as v
+from herramientas import registrar_transferencia as reg
+from gobernanza import transferencia as t
+from verificacion import verificar_transferencia as v
 
 
 def test_la_meta_exige_tiempo_y_cero_preguntas():

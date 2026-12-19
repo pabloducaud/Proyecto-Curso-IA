@@ -32,7 +32,7 @@ def realizar_revision():
     raiz = Path(__file__).resolve().parents[1]
 
     # precision.py guarda los resultados en la raiz del proyecto.
-    ruta_resultados = raiz / "resultados_metricas.json"
+    ruta_resultados = raiz / "resultados/resultados_metricas.json"
 
     ruta_revision = (
         raiz / "docs" / "revision_manual.json"

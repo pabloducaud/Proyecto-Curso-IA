@@ -1,5 +1,5 @@
-# Pruebas de ensayo_demo.py: la herramienta con la que ensayo mi demo tambien se prueba, sin arrancar ningun servicio.
-import ensayo_demo as e
+# Pruebas de herramientas/ensayo_demo.py: la herramienta con la que ensayo mi demo tambien se prueba, sin arrancar ningun servicio.
+from herramientas import ensayo_demo as e
 
 PASO = {"id": "PASO-X", "estado": 200, "contiene": ["30 dias", "manual"]}
 

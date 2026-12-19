@@ -1,9 +1,9 @@
-# Pruebas de generar_api_md.py: la herramienta que mantiene al dia mi referencia de la API tambien se prueba.
+# Pruebas de herramientas/generar_api_md.py: la herramienta que mantiene al dia mi referencia de la API tambien se prueba.
 import os
 from pathlib import Path
 
-import ejemplos_api
-import generar_api_md as g
+from evaluacion import ejemplos_api
+from herramientas import generar_api_md as g
 
 
 def test_curl_de_un_get():

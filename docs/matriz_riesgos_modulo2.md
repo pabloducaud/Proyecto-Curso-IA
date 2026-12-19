@@ -15,11 +15,11 @@ Generada con `python -m src.matriz_riesgos` el 29-11-2026. Puntaje = probabilida
 
 ## Evidencia de cada estimación
 
-- **Anular una prestacion que no estaba duplicada (falso positivo) y perder ese ingreso:** En resultados_metricas.json el modelo marco como duplicados 2 casos que no lo eran (casos 9 y 15).
-- **Datos de pacientes de una cuenta medica expuestos en logs o trazas:** trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella.
+- **Anular una prestacion que no estaba duplicada (falso positivo) y perder ese ingreso:** En resultados/resultados_metricas.json el modelo marco como duplicados 2 casos que no lo eran (casos 9 y 15).
+- **Datos de pacientes de una cuenta medica expuestos en logs o trazas:** resultados/trazas_agente.jsonl (Bloque 23) guardaba la entrada y la respuesta completas; en el cierre del Gate 2 lo corregi y ahora guarda solo largo y huella.
 - **Nivel de riesgo de devolucion mal calibrado (sesgo hacia 'alto') que desordena la priorizacion:** 7 de 20 respuestas con riesgo distinto al de la referencia, las 7 dicen 'alto' (Bloque 30).
-- **Activar un cambio de prompt sin revision que empeore las respuestas:** El prompt ya cambio una vez (Bloque 26 a Bloque 31); cada consulta registra version_prompt en rag_logs.jsonl.
-- **Inyeccion de prompt via un documento indexado (por ejemplo, un reclamo de aseguradora):** Hoy el corpus lo escribe el equipo de auditoria; el ensayo con un ticket inyectado fue descartado (rag_logs_demo.jsonl).
+- **Activar un cambio de prompt sin revision que empeore las respuestas:** El prompt ya cambio una vez (Bloque 26 a Bloque 31); cada consulta registra version_prompt en resultados/rag_logs.jsonl.
+- **Inyeccion de prompt via un documento indexado (por ejemplo, un reclamo de aseguradora):** Hoy el corpus lo escribe el equipo de auditoria; el ensayo con un ticket inyectado fue descartado (resultados/rag_logs_demo.jsonl).
 - **La cuota diaria de la API se agota y el servicio deja de responder:** Error 429 por el limite de 20 solicitudes por dia por modelo durante el desarrollo.
 - **La respuesta inventa un dato o cita una fuente que no estaba en el contexto:** Recall@3 de 0.962 en 14 casos (Bloque 27); la pregunta fuera del corpus respondio 'sin informacion'.
 - **La respuesta usa una regla desactualizada porque el indice no se actualizo:** Las reglas de duplicidad dependen de criterios que el negocio puede ajustar.

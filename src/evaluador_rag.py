@@ -9,7 +9,7 @@ from .rag_indexer import CHUNK_OVERLAP, CHUNK_SIZE, cargar_vectorstore, crear_em
 # Uso (desde la raiz):  python -m src.evaluador_rag
 
 RAIZ = Path(__file__).resolve().parents[1]
-RUTA_RESULTADOS = RAIZ / "resultados_evaluacion_rag.txt"
+RUTA_RESULTADOS = RAIZ / "resultados/resultados_evaluacion_rag.txt"
 
 casos_evaluacion = [
     {"pregunta": "¿Qué pasa si el mismo examen aparece dos veces a la misma hora en una cuenta?",
