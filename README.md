@@ -75,6 +75,19 @@ La primera vez Docker descarga la imagen base y construye las dos imágenes: pue
 
 Con una clave en `.env`, el primer arranque además indexa el corpus (12 reglas, 18 fragmentos) en el volumen `vectorstore`, y puede tardar un poco más antes de quedar `healthy`. Los arranques siguientes reutilizan el índice y no gastan embeddings.
 
+Cuando termine, la solución queda en estas direcciones:
+
+- API y su documentación interactiva: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8080
+
+Sin Docker, con el entorno de la sección de instalación activo y desde la raíz:
+
+```
+python -m uvicorn servicio.main:app --port 8000
+```
+
+Con `MODO_SIMULADO=1` en `.env` o en el entorno responde sin clave. Sin él usa el motor real: necesita la clave y, si no existe el índice, lo crea en `vectorstore/`. La API queda en http://127.0.0.1:8000/docs y la interfaz no se levanta.
+
 ### Dos formas de responder: con Gemini o simulado
 
 El servicio puede contestar las preguntas de dos formas. La interfaz muestra arriba a la derecha cuál está activa ("Motor: Gemini 3.6 Flash", con el modelo de `MODELO_CHAT`, o "Motor: simulado (sin Gemini)"), y `/salud` lo dice en el campo `motor`. El análisis de cuentas funciona igual en las dos, porque no usa modelo.
@@ -93,18 +106,6 @@ El servicio puede contestar las preguntas de dos formas. La interfaz muestra arr
 
 La variable queda puesta en esa terminal hasta que la cierres o la quites con el paso 3 de arriba. Para dejar el modo fijo sin escribirlo cada vez, cambia `MODO_SIMULADO` en `.env` a `1` o a `0`.
 
-Cuando termine, la solución queda en estas direcciones:
-
-- API y su documentación interactiva: http://127.0.0.1:8000/docs
-- Interfaz web: http://127.0.0.1:8080
-
-Sin Docker, con el entorno de la sección de instalación activo y desde la raíz:
-
-```
-python -m uvicorn servicio.main:app --port 8000
-```
-
-Con `MODO_SIMULADO=1` en `.env` o en el entorno responde sin clave. Sin él usa el motor real: necesita la clave y, si no existe el índice, lo crea en `vectorstore/`. La API queda en http://127.0.0.1:8000/docs y la interfaz no se levanta.
 
 ## Cómo comprobar que funciona
 
