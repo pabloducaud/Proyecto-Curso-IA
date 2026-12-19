@@ -49,6 +49,7 @@ Variables:
 - `GOOGLE_API_KEY` (secreto): alternativa a la anterior, que también leen las librerías de Google. Déjala vacía si usas la otra.
 - `ENTORNO` (configuración): `desarrollo` o `produccion`. Si falta vale `desarrollo`.
 - `MODO_SIMULADO` (configuración): con valor `1` el servicio responde con reglas fijas en memoria, sin clave y sin gastar tokens; es el motor que usan las pruebas. Con `0`, que es el valor por omisión, usa el motor real.
+- `RUTA_LOGS` (configuración): archivo donde el servicio anota cada consulta. Si falta vale `logs/consultas.jsonl`. No lleva el texto de las preguntas.
 - `MODELO_CHAT` (configuración): modelo de chat de Gemini. Si falta vale `gemini-3.6-flash`.
 - `UMBRAL_RELEVANCIA` (configuración): relevancia mínima, de 0 a 1, que debe tener un fragmento para llegar al modelo. Si falta vale `0.5`.
 
@@ -190,7 +191,7 @@ Cada prestación lleva `nombre` y `fecha` (dd-mm-aaaa, como se cargan las cuenta
 
 ## Defensa técnica y Gate 3
 
-La defensa dura ocho minutos y está escrita en `docs/defensa.md`, con sus cinco partes, la lista de la demo y la tabla de diapositivas. Tres comandos la mantienen verdadera:
+La defensa dura cinco minutos y está escrita en `docs/defensa.md`, con sus cinco partes, la lista de la demo y la tabla de diapositivas. Tres comandos la mantienen verdadera:
 
 ```
 python medir_guion.py
@@ -199,8 +200,20 @@ python verificar_gate3.py --con-docker --escribir
 ```
 
 - `python medir_guion.py` mide el guion contra el proyecto (9 de 9): que quepa en su tiempo a 130 palabras por minuto, que cada identificador (D-, R-, LIM-, T-) exista, que nombre los riesgos de mayor residual, que cada cifra coincida, que cada tecnología esté en el código y que la demo del guion sea la que se ensaya.
-- `python ensayo_demo.py` ejecuta los siete pasos de la demo en vivo y mide el tiempo, con el teclado incluido. Arranca dos copias del servicio (puertos 8000 y 8001): una con el motor simulado y otra con el motor real y sin clave. `--respaldo` escribe `docs/demo_respaldo.md`, que es lo que se muestra si la demo falla en vivo, y `--comprobar` falla si ese respaldo quedó viejo.
+- `python ensayo_demo.py` ejecuta los cinco pasos de la demo en vivo y mide el tiempo, con el teclado incluido. Arranca dos copias del servicio (puertos 8000 y 8001): una con el motor simulado y otra con el motor real y sin clave. `--respaldo` escribe `docs/demo_respaldo.md`, que es lo que se muestra si la demo falla en vivo, y `--comprobar` falla si ese respaldo quedó viejo.
 - `rubrica_gate3.py` guarda como datos los ocho criterios del Gate, sus pesos y lo que no se compensa. `python verificar_gate3.py` ejecuta las comprobaciones del proyecto, calcula el puntaje y decide. Sin `--con-docker` el mejor resultado posible es PROVISIONAL; con Docker en marcha y todo confirmado en git puede ser APRUEBA. `--escribir` guarda `docs/gate3.md`. Tarda varios minutos, porque la prueba en frío instala todo en un entorno nuevo.
+## Registro de consultas y latencia
+
+Cada petición a `/consulta` y a `/analisis` deja una línea en `logs/consultas.jsonl` (o donde diga `RUTA_LOGS`): la fecha, el estado, el motor, la latencia de cada etapa, los tokens de entrada y de salida y el costo estimado. No lleva el texto de la pregunta ni el de la respuesta, solo su longitud y una huella. Con Docker el archivo vive en el volumen `logs` y sobrevive a `docker compose down`.
+
+```
+python verificar_logs.py
+python medir_latencia.py --comprobar
+```
+
+- `python verificar_logs.py` envía las diez consultas de prueba, una bloqueada y un análisis, y revisa el archivo que dejan (6 de 6): una línea por petición, todos los campos, ninguna pregunta ni respuesta completas, tokens y costo válidos, y 0 tokens en la consulta bloqueada.
+- `docs/medicion_latencia.md` guarda la medición de RNF-01 con Gemini: 10 consultas, de las que se piden al menos 9 por debajo de 8 segundos. Se repite con `python medir_latencia.py --real --escribir`, que gasta cerca de 9 llamadas al modelo y necesita la clave. `python medir_latencia.py --comprobar` solo revisa que el documento sea coherente y cumpla; sin `--real` el comando usa el motor simulado y solo prueba la herramienta.
+- Con el motor simulado los tokens son una estimación (4 caracteres por token) y el costo es cero. Con el real, los tokens son los que informa la API y el costo cubre la generación, no el embedding de la pregunta.
 ## Matriz de Pruebas
 
 `matriz_pruebas.py` lista 26 escenarios válidos, inválidos y de borde, sobre `/consulta`, `/salud` y `/analisis`. Cada uno trae la petición, lo esperado (escrito desde `docs/ficha_diseno_funcional.md`, no desde lo que responde el servicio) y los requisitos que cubre. Se ejecutan en memoria, con el motor simulado y sin clave:
@@ -245,6 +258,7 @@ El detalle de cada una, con las alternativas descartadas y lo que cuesta, está 
 - **Defensa en capas, no solo un prompt (D-05).** Un filtro revisa la entrada, otro los fragmentos, otro la salida, y se descarta la respuesta que no se apoya en los fragmentos. Los registros guardan longitudes y conteos, nunca el texto. El costo son las limitaciones LIM-03, LIM-04 y LIM-05.
 - **Dos contenedores: API e interfaz (D-06).** La interfaz solo llama a la API por la red interna y no tiene acceso a la clave. El costo son dos imágenes que mantener y un arranque que espera a que la API esté sana.
 - **Dos archivos de dependencias (D-07).** La imagen de la API solo instala lo que el servicio usa, sin librerías de prueba. El costo es que quien trabaja en el equipo debe acordarse de instalar el archivo de desarrollo.
+- **Cada consulta se registra sin guardar su texto (D-09).** `logs/consultas.jsonl` guarda fecha, latencia por etapa, tokens y costo, con la longitud y una huella de la pregunta. El costo es que solo cubre la generación y que, para depurar un caso, hay que reproducirlo.
 - **La referencia de la API se genera y se comprueba (D-08).** `docs/api.md` sale de ejecutar ejemplos contra el servicio y un comando avisa si quedó viejo. El costo es que cada operación nueva exige al menos un ejemplo.
 
 ## Limitaciones conocidas
@@ -269,6 +283,7 @@ Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se d
 - `docs/`: ficha de diseño, matrices, registros y decisiones del proyecto.
 - `casos.py`, `escenarios.py`, `matriz_pruebas.py`, `ataques.py`, `alucinaciones.py` y `riesgos.py`: los datos de cada comprobación.
 - `ensayo_demo.py`, `medir_guion.py`, `rubrica_gate3.py` y `verificar_gate3.py`: la demo en vivo, el guion de la defensa y el cálculo del Gate 3.
+- `verificar_logs.py` y `medir_latencia.py`: el registro de consultas y la medición de latencia.
 - `verificar_*.py`, `registrar_*.py` y `ejecutar_*.py`: comprobaciones ejecutables de cada entrega.
 - `compose.yaml` y `Dockerfile`: cómo se construye y se levanta la solución.
 
@@ -285,7 +300,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 ## Gobernanza y seguridad
 
 - **Secretos:** la clave llega al contenedor solo por variable de entorno al arrancar; nunca se copia a la imagen ni al repositorio. `python buscar_secretos.py detector-duplicidad/api:0.4` lo comprueba también dentro de la imagen.
-- **Logs:** `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta.
+- **Logs:** `logs/consultas.jsonl` guarda cada petición del servicio sin el texto de las preguntas ni de las respuestas (decisión D-09). `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta.
 - **Inyección de prompt:** tres capas. Primera, roles separados: la instrucción fija va en el mensaje `system` y la pregunta con el contexto en el mensaje `human` (`servicio/prompts.py`). Segunda, el contexto va delimitado entre `<contexto>` y `</contexto>` y se declara como dato. Tercera, un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`servicio/seguridad.py`, con los patrones de `src/logging_rag.py` más reglas propias medidas con `ataques.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`, y el escenario E-13 lo comprueba de extremo a extremo. Después del modelo, la salida se limpia (instrucciones internas y claves) y se comprueba que se apoya en los fragmentos (`servicio/fundamentacion.py`).
 - **Errores:** todos salen con la misma forma (`codigo`, `mensaje` y, si aplica, `campos`), sin repetir lo que envió la persona y sin detalles internos.
 - **Supervisión humana y matriz de riesgos:** `src/grafo_supervision.py` y `docs/matriz_riesgos.md` (la del Módulo 2 sigue en `docs/matriz_riesgos_modulo2.md`).
@@ -293,6 +308,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 ## Documentación
 
 - `docs/api.md`: referencia de cada operación, generada ejecutando ejemplos contra el servicio.
+- `docs/medicion_latencia.md`: la medición de latencia de RNF-01 con Gemini.
 - `docs/defensa.md`, `docs/demo_respaldo.md` y `docs/gate3.md`: el guion de la defensa, el respaldo de la demo y el informe del Gate 3.
 - `docs/decisiones.md` y `docs/limitaciones.md`: las decisiones de arquitectura y lo que el proyecto no hace.
 - `docs/diario_de_friccion.md` y `docs/prueba_transferencia.md`: lo que le falta a un README visto desde fuera, y la prueba de que se puede seguir.

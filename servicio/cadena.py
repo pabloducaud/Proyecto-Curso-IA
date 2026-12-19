@@ -7,6 +7,7 @@ import logging
 import re
 import unicodedata
 
+from servicio import registro
 from servicio.contratos import Fragmento, exigir
 from servicio.fundamentacion import problemas_de_respaldo
 from servicio.prompts import PROMPT_RAG, SIN_INFORMACION, SISTEMA_RAG
@@ -130,8 +131,17 @@ class ModeloReal:
     def __init__(self, llm):
         self.llm = llm
 
+    def generar_con_uso(self, prompt):
+        """Devuelvo (texto, uso): uso trae los tokens reales que informo la API, o None si no los informo."""
+        respuesta = self.llm.invoke(prompt)
+        datos = getattr(respuesta, "usage_metadata", None) or {}
+        uso = None
+        if datos.get("input_tokens") is not None:
+            uso = {"entrada": datos["input_tokens"], "salida": datos.get("output_tokens") or 0}
+        return texto_de(respuesta.content), uso
+
     def generar(self, prompt):
-        return texto_de(self.llm.invoke(prompt).content)
+        return self.generar_con_uso(prompt)[0]
 
 
 def empaquetar(texto, fragmentos):
@@ -148,25 +158,58 @@ def empaquetar(texto, fragmentos):
     return texto.strip(), fuentes
 
 
-def ejecutar(pregunta, buscador=None, modelo=None):
-    """La cadena completa. Por omision usa los componentes simulados."""
+def tokens_de(uso, prompt, texto):
+    """Los tokens de una generacion. Con el motor real son los que devolvio la API; con los demas, una estimacion."""
+    if uso:
+        return {"entrada": uso["entrada"], "salida": uso["salida"], "estimados": False}
+    return {
+        "entrada": registro.estimar_tokens(prompt.to_string()),
+        "salida": registro.estimar_tokens(texto),
+        "estimados": True,
+    }
+
+
+def ejecutar(pregunta, buscador=None, modelo=None, medidas=None):
+    """La cadena completa. Por omision usa los componentes simulados.
+    Si me pasan `medidas`, anoto ahi lo que mide el registro (tiempo de cada etapa, tokens, fragmentos y resultado);
+    la respuesta es la misma con o sin ese diccionario."""
     buscador = buscador or BuscadorSimulado()
     modelo = modelo or ModeloSimulado()
-    validar_pregunta(pregunta)
-    fragmentos = buscador.buscar(pregunta)
+    medidas = {} if medidas is None else medidas
+    etapas = medidas.setdefault("etapas_ms", {})
+    medidas.update(tokens={"entrada": 0, "salida": 0, "estimados": False}, fragmentos=0, resultado="ok")
+    with registro.etapa(etapas, "validar"):
+        validar_pregunta(pregunta)
+    with registro.etapa(etapas, "buscar"):
+        fragmentos = buscador.buscar(pregunta)
     exigir(list[Fragmento], fragmentos, "buscar")
-    fragmentos, _ = filtrar_fragmentos(fragmentos)
+    with registro.etapa(etapas, "filtrar"):
+        fragmentos, _ = filtrar_fragmentos(fragmentos)
+    medidas["fragmentos"] = len(fragmentos)
     if not fragmentos:
         # sin contexto no llamo al modelo: ahorro tokens y evito que invente
+        medidas["resultado"] = "sin_informacion"
         return SIN_INFORMACION, []
-    prompt = construir_prompt(pregunta, fragmentos)
-    texto = modelo.generar(prompt)
+    with registro.etapa(etapas, "prompt"):
+        prompt = construir_prompt(pregunta, fragmentos)
+    with registro.etapa(etapas, "generar"):
+        if hasattr(modelo, "generar_con_uso"):
+            texto, uso = modelo.generar_con_uso(prompt)
+        else:
+            texto, uso = modelo.generar(prompt), None
     exigir(str, texto, "generar")
-    # defensas de la salida: primero limpio lo que no debe salir y despues compruebo sobre lo que saldria
-    texto = limpiar_salida(texto, internos=[SISTEMA_RAG])
-    problemas = problemas_de_respaldo(texto, fragmentos, SIN_INFORMACION, pregunta)
+    medidas["tokens"] = tokens_de(uso, prompt, texto)
+    with registro.etapa(etapas, "comprobar"):
+        # defensas de la salida: primero limpio lo que no debe salir y despues compruebo sobre lo que saldria
+        texto = limpiar_salida(texto, internos=[SISTEMA_RAG])
+        problemas = problemas_de_respaldo(texto, fragmentos, SIN_INFORMACION, pregunta)
     if problemas:
         # registro solo los codigos de las reglas, nunca el texto de la respuesta ni de la pregunta
         logger.warning("respuesta sin respaldo codigos=%s", ",".join(c for c, _ in problemas))
+        medidas["resultado"] = "descartada"
         return SIN_INFORMACION, []
-    return empaquetar(texto, fragmentos)
+    with registro.etapa(etapas, "empaquetar"):
+        salida = empaquetar(texto, fragmentos)
+    if salida[0] == SIN_INFORMACION:
+        medidas["resultado"] = "sin_informacion"
+    return salida

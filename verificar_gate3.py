@@ -62,6 +62,8 @@ FUENTES = {
     "readme": ([PY, "verificar_readme.py"], False),
     "transferencia": ([PY, "verificar_transferencia.py"], False),
     "guion": ([PY, "medir_guion.py"], False),
+    "logs": ([PY, "verificar_logs.py"], False),
+    "latencia": ([PY, "medir_latencia.py", "--comprobar"], False),
     "stack": ([PY, "verificar_stack.py"], True),
     "ejecucion": ([PY, "verificar_ejecucion.py"], True),
     "registro": ([PY, "verificar_registro.py"], True),
@@ -74,8 +76,9 @@ LIMITES_DEL_INFORME = [
     "que el validador debe confirmar.",
     "Lo que solo confirma el evaluador (ver la seccion anterior).",
     "Lo que viva en los contenedores, si el modo fue sin Docker.",
-    "Lo que la ficha pide y el proyecto aun no tiene: el registro jsonl por consulta (RNF-02) y la medicion de "
-    "latencia sobre diez consultas (RNF-01). Ninguna fuente de la rubrica las comprueba.",
+    "Que la latencia con Gemini siga cumpliendo RNF-01: se midio una vez, con diez consultas, y la fuente "
+    "\"latencia\" solo revisa que ese documento sea coherente; volver a medir gasta cuota y depende de la red.",
+    "Que el registro de consultas funcione con el motor real: verificar_logs.py lo prueba con el motor simulado.",
 ]
 CUMPLIDAS = re.compile(r"(\d+) de (\d+) (?:comprobaciones|reglas|pasos)")
 

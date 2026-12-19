@@ -38,13 +38,13 @@ CRITERIOS = [
         "id": "C5",
         "nombre": "QA, pruebas y evaluacion de calidad",
         "peso": 10,
-        "fuentes": ["pytest", "matriz", "parciales"],
+        "fuentes": ["pytest", "matriz", "parciales", "latencia"],
     },
     {
         "id": "C6",
         "nombre": "Seguridad, riesgos y trazabilidad",
         "peso": 10,
-        "fuentes": ["riesgos", "secretos", "registro"],
+        "fuentes": ["riesgos", "secretos", "registro", "logs"],
     },
     {
         "id": "C7",

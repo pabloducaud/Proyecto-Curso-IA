@@ -118,9 +118,9 @@ def test_la_primera_causa_junta_las_lineas_de_continuacion():
     assert g.primera_causa(salida, 1) == "GUION-5 cifras -> dice 1 y hay 2; otra cosa"
 
 
-def test_el_informe_dice_lo_que_no_demuestra_incluidos_los_pendientes_de_la_ficha():
+def test_el_informe_dice_lo_que_no_demuestra_incluida_la_latencia_con_gemini():
     filas = g.puntuar(perfectos())
     texto = g.informe("sin Docker", perfectos(), filas, 100.0, [], ("PROVISIONAL", "x"))
     assert "## Lo que este informe no demuestra" in texto
-    assert "RNF-01" in texto and "RNF-02" in texto
+    assert "RNF-01" in texto and "motor real" in texto
     assert "Resultado: PROVISIONAL" in texto

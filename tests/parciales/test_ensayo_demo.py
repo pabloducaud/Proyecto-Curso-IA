@@ -40,7 +40,7 @@ def test_hablar_mas_de_la_cuenta_no_cabe():
     assert ok
 
 
-def test_la_demo_real_cabe_en_sus_dos_minutos_con_el_teclado_incluido():
+def test_la_demo_real_cabe_en_su_minuto_y_medio_con_el_teclado_incluido():
     habla = sum(e.segundos_de_habla(p) for p in e.PASOS)
     ok, evidencia = e.tiempo(habla, 0.0)
     assert ok, evidencia
@@ -48,7 +48,7 @@ def test_la_demo_real_cabe_en_sus_dos_minutos_con_el_teclado_incluido():
 
 def test_cada_paso_trae_lo_que_el_ensayo_necesita():
     ids = [p["id"] for p in e.PASOS]
-    assert len(ids) == len(set(ids)) == 7
+    assert len(ids) == len(set(ids)) == 5
     for p in e.PASOS:
         assert p["servidor"] in e.PUERTOS
         assert p["dices"] and p["contiene"] and p["peticion"]["ruta"].startswith("/")
@@ -70,7 +70,7 @@ def test_el_respaldo_cambia_de_huella_si_cambia_una_respuesta():
     assert e.huella(registros) != e.huella(otros)
 
 
-def test_contrato_el_respaldo_nombra_los_siete_pasos():
+def test_contrato_el_respaldo_nombra_los_cinco_pasos():
     texto = e.documento([[200, "x"] for _ in e.PASOS])
     for p in e.PASOS:
         assert f"## {p['id']} {p['titulo']}" in texto

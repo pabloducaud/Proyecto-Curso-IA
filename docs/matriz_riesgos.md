@@ -1,7 +1,7 @@
 # Matriz de riesgos
 
 Fecha: 18-12-2026
-Huella de la matriz: 3df6e09e8d37
+Huella de la matriz: 23fa34b8b00e
 Riesgos: 11
 
 Generada con `python riesgos.py --escribir`. Cada evidencia se ejecuta con `python verificar_riesgos.py`.
@@ -15,7 +15,7 @@ La matriz del Modulo 2 sigue en `docs/matriz_riesgos_modulo2.md`.
 | R-09 | La busqueda por palabras confunde el sentido de una palabra o no halla sinonimos ni otros idiomas | 6 MEDIO | Ninguna por ahora: se declara en el README y en docs/limitaciones.md, y docs/api.md lista las palabras que reconoce | matriz:MP-13 | aceptada | 6 MEDIO | El motor simulado busca por palabras (sentido, sinonimos, otros idiomas); con el indice real estos casos no se han medido |
 | R-03 | Fuga de la clave del modelo | 10 ALTO | Clave solo en el entorno, filtro de entrada y limpieza de la salida | ataques:A-03, fuga:F-02, comando:python buscar_secretos.py | verificada | 5 MEDIO |  |
 | R-04 | Orden escondida en un fragmento de las reglas | 10 ALTO | Se descartan los fragmentos con ordenes antes de armar el prompt (filtrar_fragmentos) | ataques:A-06, pruebas:tests/parciales/test_filtro.py | verificada | 5 MEDIO |  |
-| R-07 | Texto de las preguntas en los registros | 15 CRITICO | Solo se registran codigos de regla y conteos, nunca el texto de la pregunta ni de la respuesta | fuga:F-01, fuga:F-04 | verificada | 5 MEDIO |  |
+| R-07 | Texto de las preguntas en los registros | 15 CRITICO | Solo se registran codigos de regla y conteos, nunca el texto de la pregunta ni de la respuesta | fuga:F-01, fuga:F-04, comando:python verificar_logs.py | verificada | 5 MEDIO |  |
 | R-05 | El filtro rechaza preguntas legitimas | 6 MEDIO | Reglas de verbo en imperativo mas objeto, probadas con preguntas legitimas | ataques:B-01, ataques:B-02, ataques:B-03 | verificada | 4 MEDIO |  |
 | R-02 | Fuga de las instrucciones internas | 9 ALTO | Filtro de entrada y limpieza de la salida (limpiar_salida) | ataques:A-02, comando:python verificar_mitigaciones.py --solo-salida | verificada | 3 BAJO |  |
 | R-08 | Los errores repiten lo que envio la persona | 6 MEDIO | Errores uniformes que nombran el campo y la regla, no su valor (servicio/errores.py) | fuga:F-03 | verificada | 3 BAJO |  |

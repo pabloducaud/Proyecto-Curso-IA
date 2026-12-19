@@ -119,7 +119,7 @@ RIESGOS = [
         "probabilidad": 3,
         "impacto": 5,
         "mitigacion": "Solo se registran codigos de regla y conteos, nunca el texto de la pregunta ni de la respuesta",
-        "evidencia": ["fuga:F-01", "fuga:F-04"],
+        "evidencia": ["fuga:F-01", "fuga:F-04", "comando:python verificar_logs.py"],
         "estado": "verificada",
         "residual": {"probabilidad": 1, "impacto": 5},
     },

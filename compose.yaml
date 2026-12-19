@@ -16,6 +16,8 @@ services:
     volumes:
       # el indice vectorial sobrevive a docker compose down
       - vectorstore:/app/vectorstore
+      # el registro de consultas (logs/consultas.jsonl) tambien sobrevive a docker compose down
+      - logs:/app/logs
 
   interfaz:
     build: ./interfaz
@@ -31,3 +33,4 @@ services:
 
 volumes:
   vectorstore:
+  logs:

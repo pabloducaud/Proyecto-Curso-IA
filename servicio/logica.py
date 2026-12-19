@@ -6,9 +6,11 @@
 #     y es el que usan las pruebas, el registro de pruebas y los escenarios de extremo a extremo.
 import logging
 import os
+import time
 
-from servicio import analisis, cadena
-from servicio.seguridad import validar_pregunta
+from servicio import analisis, cadena, config, registro
+from servicio.prompts import VERSION_PROMPT
+from servicio.seguridad import IntentoDeInyeccionError, validar_pregunta
 
 logger = logging.getLogger("servicio")
 MODELO = os.getenv("MODELO_CHAT", "gemini-3.6-flash")
@@ -59,15 +61,84 @@ def precalentar():
         logger.warning("no se pudo precalentar el motor real: %s", type(error).__name__)
 
 
+def _registrar_consulta(pregunta, estado, medidas, inicio, fuentes):
+    """Dejo en logs/consultas.jsonl una linea de esta consulta. No guardo el texto: solo su longitud y su huella."""
+    etapas = dict(medidas.get("etapas_ms", {}))
+    etapas["total"] = round((time.perf_counter() - inicio) * 1000, 2)
+    tokens = medidas.get("tokens", {"entrada": 0, "salida": 0, "estimados": False})
+    if _modo_simulado() or not (tokens["entrada"] or tokens["salida"]):
+        costo = 0.0  # no hubo llamada a un modelo de pago
+    else:
+        costo = registro.costo_estimado(MODELO, tokens["entrada"], tokens["salida"])
+    registro.escribir(
+        {
+            "fecha": registro.ahora(),
+            "operacion": "consulta",
+            "estado": estado,
+            "motor": motor_activo(),
+            "version_prompt": VERSION_PROMPT,
+            "longitud_pregunta": len(pregunta),
+            "huella_pregunta": registro.huella(pregunta),
+            "fragmentos": medidas.get("fragmentos", 0),
+            "fuentes": fuentes,
+            "latencia_ms": etapas,
+            "tokens_entrada": tokens["entrada"],
+            "tokens_salida": tokens["salida"],
+            "tokens_estimados": tokens["estimados"],
+            "costo_usd": costo,
+        }
+    )
+
+
 def analizar_cuenta(prestaciones):
     """RF-04: devuelvo (cantidad de lineas, hallazgos). Es un motor de reglas: no usa modelo ni clave."""
-    return analisis.analizar(prestaciones)
+    inicio = time.perf_counter()
+    estado, cantidad, hallazgos = "ok", len(prestaciones), []
+    try:
+        cantidad, hallazgos = analisis.analizar(prestaciones)
+        return cantidad, hallazgos
+    except Exception:
+        estado = "error"
+        raise
+    finally:
+        total = round((time.perf_counter() - inicio) * 1000, 2)
+        registro.escribir(
+            {
+                "fecha": registro.ahora(),
+                "operacion": "analisis",
+                "estado": estado,
+                "motor": "reglas",
+                "prestaciones": cantidad,
+                "hallazgos": len(hallazgos),
+                "latencia_ms": {"analizar": total, "total": total},
+                "tokens_entrada": 0,
+                "tokens_salida": 0,
+                "tokens_estimados": False,
+                "costo_usd": 0.0,
+            }
+        )
 
 
 def responder(pregunta):
-    # valido primero: una inyeccion se bloquea con 400 aunque falte la clave o el indice
-    validar_pregunta(pregunta)
-    if _modo_simulado():
-        return cadena.ejecutar(pregunta)
-    buscador, modelo = _obtener_motor_real()
-    return cadena.ejecutar(pregunta, buscador, modelo)
+    medidas = {}
+    inicio = time.perf_counter()
+    estado, fuentes = "error", 0
+    try:
+        # valido primero: una inyeccion se bloquea con 400 aunque falte la clave o el indice
+        with registro.etapa(medidas.setdefault("etapas_ms", {}), "validar"):
+            validar_pregunta(pregunta)
+        if _modo_simulado():
+            texto, lista = cadena.ejecutar(pregunta, medidas=medidas)
+        else:
+            buscador, modelo = _obtener_motor_real()
+            texto, lista = cadena.ejecutar(pregunta, buscador, modelo, medidas)
+        estado, fuentes = medidas.get("resultado", "ok"), len(lista)
+        return texto, lista
+    except IntentoDeInyeccionError:
+        estado = "bloqueada"
+        raise
+    except config.ConfiguracionIncompleta:
+        estado = "configuracion_incompleta"
+        raise
+    finally:
+        _registrar_consulta(pregunta, estado, medidas, inicio, fuentes)

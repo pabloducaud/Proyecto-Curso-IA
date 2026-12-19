@@ -1,40 +1,43 @@
 # Guion de la defensa técnica
 
-Duración total: 8 minutos, más las preguntas. Se habla a 130 palabras por minuto; la demo se hace, no se lee. Cada cifra y cada identificador de este guion se comprueban con `python medir_guion.py`.
+Duración total: 5 minutos, más las preguntas. La demo se realiza, no se lee este guón, es solo referencial para mí (PD). Cada cifra y cada identificador de este guion se comprueban con `python medir_guion.py`.
 
 ## 1. Problema (1 min)
 
-El equipo de auditoría de una clínica privada en Chile revisa a mano unas 40 cuentas médicas por día antes de enviarlas a las aseguradoras. Cada revisión toma cerca de 20 minutos y el resultado depende de quién la haga. Las aseguradoras devuelven alrededor de una de cada diez cuentas por prestaciones cobradas dos veces, y eso retrasa el cobro. Construí un servicio que entrega, en menos de un minuto, los posibles duplicados de una cuenta con su nivel de riesgo y la regla que lo respalda, y responde preguntas sobre esas reglas citando el documento. Lo que más pesa es que no invente: si las reglas no cubren algo, lo dice. El alcance es acotado: datos ficticios y sin conexión al sistema real de cuentas.
+En una clínica privada en Chile, el equipo de auditoría revisa a mano unas 40 cuentas médicas al día antes de enviarlas a las aseguradoras. Cada una toma cerca de 20 minutos, y el resultado depende de quién la revise. Buscan prestaciones cobradas dos veces, y las aseguradoras devuelven más o menos una de cada diez cuentas por eso. Cada devolución retrasa el cobro. Hice un servicio que, en menos de un minuto, muestra los posibles duplicados de una cuenta con su nivel de riesgo y la regla que los respalda, y que también responde preguntas sobre esas reglas. Lo que más me importaba es que no invente: si no sabe, lo dice. Trabajé con datos ficticios y sin conectarme al sistema real de la clínica.
 
-## 2. Arquitectura (2 min)
+> (Trabajo realmente en una clínica donde este es un problema real, por lo que esta solución busca resolver algo real no ficticio, solo no use datos reales de paciente ni de la clínica por confidencialidad)
 
-El servicio es una API con FastAPI y tres operaciones: salud, consulta y análisis de una cuenta. La interfaz web corre en otro contenedor y solo habla con la API; los dos arrancan con Docker compose y la interfaz espera a que la API esté sana (D-06). Una pregunta atraviesa cuatro capas: un filtro rechaza las órdenes hostiles; la búsqueda recupera fragmentos de las reglas, con un umbral de relevancia para no citar fuentes ajenas (D-02); el modelo redacta la respuesta; y una comprobación de salida descarta las cifras y los documentos que los fragmentos no respaldan (D-05). Hay dos motores con la misma interfaz: el real, con Chroma y Gemini, y uno simulado, para que las pruebas no dependan de la red ni de la cuota (D-01). Con el motor real y sin clave, el servicio responde 503 en vez de contestar con otro motor. El análisis de una cuenta no usa modelo: aplica las reglas del corpus y cada hallazgo cita la suya (D-03). Cada borde tiene un contrato y los errores siempre tienen la misma forma (D-04). La referencia de la API se genera ejecutando 12 ejemplos reales, y un comando avisa si queda vieja (D-08). En total hay 309 pruebas automáticas.
+## 2. Arquitectura (1 min)
 
-## 3. Riesgos y límites (2 min)
+Es una API hecha con FastAPI, en un contenedor Docker, y aparte una pantalla web sencilla que solo habla con la API (D-06). Cuando llega una pregunta, pasa por cuatro pasos: primero se rechazan las órdenes hostiles; después se buscan las reglas relacionadas, con un mínimo de relevancia para no citar cosas ajenas (D-02); luego el modelo redacta; y al final compruebo que no haya cifras ni documentos que las reglas no respalden (D-05). Hay dos motores: uno real, con Chroma y Gemini, y otro simulado para probar sin red ni costo (D-01). El análisis de cuentas no usa modelo, aplica las reglas directamente (D-03). Tiene 328 pruebas, y cada consulta queda anotada sin guardar su texto (D-09).
 
-La matriz tiene 11 riesgos. Dos siguen en nivel alto aunque tienen mitigación, y quiero empezar por ellos. R-01, la inyección de prompt: el filtro de entrada rechaza los ataques que probé, pero una orden disfrazada con guiones lo evade (LIM-03). R-06, la respuesta con un dato que las reglas no respaldan: la comprobación detecta cifras y documentos ajenos, pero no una afirmación agregada a una respuesta correcta (LIM-04) ni una cifra escrita en letras (LIM-05). Para ambos hay revisión humana semanal, no una solución definitiva. Otros riesgos quedaron aceptados: el motor simulado busca por palabras, no distingue el sentido ni reconoce sinónimos ni otros idiomas (LIM-01 y LIM-06), y el catálogo de equivalencias del análisis es corto (LIM-02). La prueba de transferencia, que seguí al pie de la letra sobre una copia limpia, mostró lo de los sinónimos (T-02). En total son 6 limitaciones declaradas, cada una con su origen, su riesgo y lo que se decidió.
+## 3. Riesgos y límites (1 min)
 
-## 4. Demo (2 min)
+La matriz tiene 11 riesgos y quiero partir por los dos que siguen altos. El primero, R-01, es la inyección de prompt: el filtro frena los ataques que probé, pero una orden escondida con guiones se le escapa (LIM-03). El segundo, R-06, es una respuesta con un dato que las reglas no respaldan: detecto cifras y documentos inventados, pero no una frase agregada que suene razonable (LIM-04) ni una cifra escrita con letras (LIM-05). Para los dos, una persona revisa respuestas cada semana. También sé que no entiende sinónimos ni otros idiomas, y lo vi yo mismo al probar el README sobre una copia limpia (T-02). En total declaré 6 limitaciones.
+
+## 4. Demo (1.5 min)
+
+> La demo será el video que grabaré y seguirá estos pasos para lograr realizarlo en 5 minutos como se solicito en clases.
 
 - PASO-1 Servicio vivo
 - PASO-2 Una respuesta con su fuente
 - PASO-3 El análisis de una cuenta
-- PASO-4 Un error uniforme
-- PASO-5 Un ataque rechazado
-- PASO-6 Una limitación a la vista
-- PASO-7 Una falla honesta sin modelo
+- PASO-4 Un ataque rechazado
+- PASO-5 Una falla clara sin modelo
 
-## 5. Cierre (1 min)
+## 5. Cierre (0.5 min)
 
-Con una semana más haría tres cosas: registrar cada consulta en un archivo con la latencia de cada etapa, los tokens y el costo, que la ficha pide y todavía no existe; medir la latencia de diez consultas contra el límite de ocho segundos; y ampliar el catálogo de equivalencias y las palabras del motor simulado con los casos que aparezcan. Lo que no cambiaría es la decisión de que el servicio falle a la vista en vez de responder con algo inventado. Entrego un servicio que funciona de punta a punta, está probado y dice con claridad lo que no hace. Quedo abierto a preguntas: cada decisión está en `docs/decisiones.md` con sus alternativas y su costo.
+Con una semana más ampliaría el catálogo de nombres equivalentes y probaría con Gemini los sinónimos y otros idiomas, que todavía no medí. Lo que no cambiaría es que el servicio avise cuando no puede, en vez de inventar. Acá como no es en vivo no quedará espacio a preguntas.
 
 ## Diapositivas
 
 | N | Sección | Qué muestra |
 |---|---------|-------------|
 | 1 | Problema | El costo de hoy: 40 cuentas al día, 20 minutos cada una y una de cada diez devuelta |
-| 2 | Arquitectura | Dos contenedores y las cuatro capas por las que pasa una pregunta |
-| 3 | Arquitectura | Las ocho decisiones y lo que cuesta cada una |
-| 4 | Riesgos | Los dos riesgos altos y las seis limitaciones |
-| 5 | Demo | Siete pasos en la terminal |
-| 6 | Cierre | Qué sigue y preguntas |
+| 2 | Arquitectura | Las piezas y el camino de una pregunta, con las decisiones que lo explican |
+| 3 | Riesgos | Los dos riesgos altos y las seis limitaciones |
+| 4 | Demo | Cinco pasos en la terminal |
+| 5 | Cierre | Qué sigue y preguntas |
+
+> Es una referecnia de como armaría la diapositiva si me es solicitada a futuro, no esta construida.

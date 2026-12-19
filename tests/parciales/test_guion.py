@@ -28,10 +28,15 @@ def test_una_seccion_que_no_cabe_en_su_tiempo_falla():
     assert "problema" in evidencia
 
 
-def test_un_tiempo_que_no_suma_ocho_falla():
-    ok, evidencia = m.secciones_y_tiempo(TEXTO.replace("## 2. Arquitectura (2 min)", "## 2. Arquitectura (3 min)"))
+def test_un_tiempo_que_no_suma_cinco_falla():
+    ok, evidencia = m.secciones_y_tiempo(TEXTO.replace("## 2. Arquitectura (1 min)", "## 2. Arquitectura (2 min)"))
     assert not ok
-    assert "9" in evidencia
+    assert "6" in evidencia
+
+
+def test_los_minutos_pueden_ser_decimales_y_con_coma():
+    ok, _ = m.secciones_y_tiempo(TEXTO.replace("## 4. Demo (1.5 min)", "## 4. Demo (1,5 min)"))
+    assert ok
 
 
 def test_un_identificador_que_no_existe_falla():
@@ -77,7 +82,7 @@ def test_una_tecnologia_que_no_esta_en_el_proyecto_falla():
 
 
 def test_demasiadas_diapositivas_fallan():
-    filas = "".join(f"| {n} | Demo | Otra |\n" for n in range(7, 10))
+    filas = "".join(f"| {n} | Demo | Otra |\n" for n in range(6, 10))
     ok, evidencia = m.diapositivas(TEXTO.rstrip("\n") + "\n" + filas)
     assert not ok
     assert "maximo" in evidencia
@@ -91,9 +96,9 @@ def test_un_paso_de_la_demo_que_no_coincide_falla():
 
 
 def test_un_paso_de_menos_en_el_guion_falla():
-    ok, evidencia = m.demo_coincide(TEXTO.replace("- PASO-7 Una falla honesta sin modelo\n", ""))
+    ok, evidencia = m.demo_coincide(TEXTO.replace("- PASO-5 Una falla clara sin modelo\n", ""))
     assert not ok
-    assert "6 pasos" in evidencia
+    assert "4 pasos" in evidencia
 
 
 def test_un_guion_sin_pasos_no_pasa_en_vacio():
@@ -111,3 +116,9 @@ def test_el_medidor_no_lee_mi_env_ni_mis_entornos_virtuales():
     assert leidos
     assert not any(r.name.startswith(".env") for r in leidos)
     assert not any({"venv", ".venv", "vectorstore"} & set(r.parts) for r in leidos)
+
+
+def test_una_nota_que_empieza_con_mayor_que_no_cuenta_como_palabras_habladas():
+    con_nota = TEXTO.replace("## 2. Arquitectura", "> " + "nota para mi " * 60 + "\n\n## 2. Arquitectura")
+    ok, evidencia = m.palabras_por_seccion(con_nota)
+    assert ok, evidencia

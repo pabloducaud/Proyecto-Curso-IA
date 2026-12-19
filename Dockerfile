@@ -14,10 +14,10 @@ COPY servicio/ servicio/
 COPY src/logging_rag.py src/rag_indexer.py src/
 COPY corpus/ corpus/
 
-# el indice vive en /app/vectorstore, que compose monta como volumen
+# el indice vive en /app/vectorstore y el registro de consultas en /app/logs; compose monta los dos como volumen
 RUN useradd --create-home --uid 10001 app \
-    && mkdir -p /app/vectorstore \
-    && chown app:app /app/vectorstore
+    && mkdir -p /app/vectorstore /app/logs \
+    && chown app:app /app/vectorstore /app/logs
 USER app
 
 EXPOSE 8000

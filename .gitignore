@@ -19,5 +19,8 @@ Thumbs.db
 
 # Logs
 *.log
+# Registro de consultas del servicio (se genera al usarlo; no lleva texto de preguntas pero tampoco se versiona)
+logs/
+
 # Indice vectorial (se regenera con: python -m src.rag_indexer indexar)
 vectorstore/

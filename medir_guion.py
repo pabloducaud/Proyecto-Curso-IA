@@ -21,7 +21,7 @@ GUION = Path("docs/defensa.md")
 DECISIONES = Path("docs/decisiones.md")
 LIMITACIONES = Path("docs/limitaciones.md")
 PALABRAS_POR_MINUTO = 130
-MINUTOS_TOTALES = 8
+MINUTOS_TOTALES = 5
 CLAVES = ("problema", "arquitectura", "riesgos", "demo", "cierre")
 MAX_DIAPOSITIVAS = 8
 TECNOLOGIAS = (
@@ -41,15 +41,20 @@ def palabras(texto):
 
 
 def hablado(cuerpo):
-    """Lo que digo en voz alta: sin tablas, listas ni codigo, porque lo que no se lee no ocupa tiempo."""
-    lineas = [ln for ln in cuerpo.splitlines() if ln.strip() and not ln.startswith(("|", "- ", "```", "#"))]
+    """Lo que digo en voz alta: sin tablas, listas, codigo ni notas (lineas que empiezan con >), porque lo que no
+    se lee no ocupa tiempo."""
+    lineas = [ln for ln in cuerpo.splitlines() if ln.strip() and not ln.startswith(("|", "- ", "```", "#", ">"))]
     return " ".join(lineas)
 
 
 def secciones_del_guion(texto):
     """Lista de (clave, minutos, cuerpo) en el orden del archivo."""
-    patron = re.compile(r"^## \d+\. ([^\n(]+?) \((\d+) min\)\n(.*?)(?=^## |\Z)", re.M | re.S)
-    return [(normal(titulo).split()[0], int(minutos), cuerpo) for titulo, minutos, cuerpo in patron.findall(texto)]
+    # los minutos pueden ser decimales: "1.5 min" o "1,5 min"
+    patron = re.compile(r"^## \d+\. ([^\n(]+?) \((\d+(?:[.,]\d+)?) min\)\n(.*?)(?=^## |\Z)", re.M | re.S)
+    return [
+        (normal(titulo).split()[0], float(minutos.replace(",", ".")), cuerpo)
+        for titulo, minutos, cuerpo in patron.findall(texto)
+    ]
 
 
 def cuerpo_de(texto, clave):
@@ -85,9 +90,9 @@ def secciones_y_tiempo(texto):
     if claves != list(CLAVES):
         return False, "el orden debe ser: " + ", ".join(CLAVES)
     total = sum(m for _, m, _ in hechas)
-    if total != MINUTOS_TOTALES:
-        return False, f"las secciones suman {total} min y la defensa dura {MINUTOS_TOTALES}"
-    return True, f"5 secciones, {total} minutos en total"
+    if abs(total - MINUTOS_TOTALES) > 1e-9:
+        return False, f"las secciones suman {total:g} min y la defensa dura {MINUTOS_TOTALES}"
+    return True, f"5 secciones, {total:g} minutos en total"
 
 
 def palabras_por_seccion(texto):
@@ -96,10 +101,10 @@ def palabras_por_seccion(texto):
         if clave == "demo":
             continue
         n = palabras(hablado(cuerpo))
-        tope = minutos * PALABRAS_POR_MINUTO
+        tope = int(minutos * PALABRAS_POR_MINUTO)
         partes.append(f"{clave} {n}/{tope}")
         if n > tope:
-            problemas.append(f"{clave}: {n} palabras y caben {tope} en {minutos} min")
+            problemas.append(f"{clave}: {n} palabras y caben {tope} en {minutos:g} min")
     if not partes:
         return False, "no hay secciones habladas que medir"
     if problemas:

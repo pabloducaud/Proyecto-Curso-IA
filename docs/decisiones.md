@@ -65,3 +65,11 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 - **Decisión:** `docs/api.md` sale de ejecutar ejemplos contra el servicio, con un entorno fijo, y `python generar_api_md.py --comprobar` avisa si está viejo.
 - **Alternativas descartadas:** Escribirlo a mano. Usar solo `/docs` de FastAPI: no explica los casos, los errores ni las reglas del análisis.
 - **Costo:** Cada operación nueva exige al menos un ejemplo, y lo que no sale del contrato, como el significado de los campos de `/salud`, se escribe a mano en `ejemplos_api.py`.
+
+## D-09 Registro de cada consulta, sin guardar su texto
+
+- **Estado:** vigente
+- **Contexto:** RNF-02 pide que cada consulta deje fecha, latencia por etapa, tokens y costo, y que ninguna línea contenga el texto de la pregunta ni de la respuesta, porque una consulta podría traer datos de pacientes.
+- **Decisión:** `servicio/registro.py` agrega una línea JSON por petición a `logs/consultas.jsonl`, con la longitud y una huella de la pregunta, nunca el texto. Con el motor real los tokens son los que informa la API; con el simulado son una estimación y el costo es cero. Si no se puede escribir el archivo, la consulta responde igual.
+- **Alternativas descartadas:** Guardar la pregunta para poder depurar: es la fuga que la ficha prohíbe. Usar solo el registro de texto del servidor: no es fácil de procesar ni de medir.
+- **Costo:** El costo cubre solo la generación y no el embedding de la pregunta, y los tokens del motor simulado son aproximados. Para depurar un caso hay que reproducirlo, porque el registro no guarda su texto.
