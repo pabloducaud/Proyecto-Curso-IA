@@ -1,24 +1,24 @@
 # Informe del Gate 3
 
 Fecha: 18-12-2026
-Modo: sin Docker
-Huella de la evidencia: d2529390d8a3
+Modo: con Docker
+Huella de la evidencia: 0ffe3ae860a4
 Puntaje: 100.0 de 100 (umbral 60)
 Nota: 7.0 (escala 1 a 7; 60 puntos dan 4.0)
-Resultado: PROVISIONAL
+Resultado: APRUEBA
 
 ## Criterios
 
 | ID | Criterio | Peso | Puntos | Evidencia |
 |----|----------|------|--------|-----------|
 | C1 | Problema, requerimientos y arquitectura | 10 | 10.0 | ficha 1/1, decisiones 7/7 |
-| C2 | Funcionamiento end-to-end | 25 | 25.0 | frio 5/5, demo 8/8 |
+| C2 | Funcionamiento end-to-end | 25 | 25.0 | frio 5/5, demo 6/6, stack 7/7, ejecucion 5/5 |
 | C3 | Integracion IA, orquestacion y RAG | 15 | 15.0 | mitigaciones 19/19, ia 80/80 |
 | C4 | Backend FastAPI y Docker | 15 | 15.0 | servicio 7/7, api_md 1/1, dockerfile 7/7, compose 7/7 |
-| C5 | QA, pruebas y evaluacion de calidad | 10 | 10.0 | pytest 309/309, matriz 6/6, parciales 5/5 |
-| C6 | Seguridad, riesgos y trazabilidad | 10 | 10.0 | riesgos 6/6, secretos 5/5 |
+| C5 | QA, pruebas y evaluacion de calidad | 10 | 10.0 | pytest 328/328, matriz 6/6, parciales 5/5, latencia 1/1 |
+| C6 | Seguridad, riesgos y trazabilidad | 10 | 10.0 | riesgos 6/6, secretos 5/5, registro 6/6, logs 6/6 |
 | C7 | Documentacion tecnica | 5 | 5.0 | readme 8/8, transferencia 6/6 |
-| C8 | Demo y defensa tecnica | 10 | 10.0 | guion 9/9, demo 8/8, respaldo 8/8 |
+| C8 | Demo y defensa tecnica | 10 | 10.0 | guion 9/9, demo 6/6, respaldo 6/6 |
 
 ## No compensables
 
@@ -53,4 +53,5 @@ Resultado: PROVISIONAL
 - Que los criterios no compensables sean los definitivos: son una propuesta del equipo de diseno instruccional que el validador debe confirmar.
 - Lo que solo confirma el evaluador (ver la seccion anterior).
 - Lo que viva en los contenedores, si el modo fue sin Docker.
-- Lo que la ficha pide y el proyecto aun no tiene: el registro jsonl por consulta (RNF-02) y la medicion de latencia sobre diez consultas (RNF-01). Ninguna fuente de la rubrica las comprueba.
+- Que la latencia con Gemini siga cumpliendo RNF-01: se midio una vez, con diez consultas, y la fuente "latencia" solo revisa que ese documento sea coherente; volver a medir gasta cuota y depende de la red.
+- Que el registro de consultas funcione con el motor real: verificar_logs.py lo prueba con el motor simulado.

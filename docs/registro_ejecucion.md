@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 18-12-2026 22:44:17 |
-| Commit del código | 91a9fca (sin cambios) |
+| Fecha (UTC) | 19-12-2026 00:43:23 |
+| Commit del código | 2d7a8bf (sin cambios) |
 | Python | 3.12.10 |
 | Imágenes | api: detector-duplicidad/api:0.4 (healthy), interfaz: detector-duplicidad/interfaz:0.1 (healthy) |
 | Versión del prompt | rag_v2 |
@@ -24,7 +24,7 @@
 ## Resultados
 
 - Escenarios: 15 de 15 cumplidos (por la interfaz).
-- Pruebas automáticas: 263 pasan, 0 fallan.
+- Pruebas automáticas: 328 pasan, 0 fallan.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
