@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 19-12-2026 21:57:10 |
-| Commit del código | 0d84bff (con cambios sin confirmar) |
+| Fecha (UTC) | 19-12-2026 23:30:44 |
+| Commit del código | b529b59 (sin cambios) |
 | Python | 3.12.10 |
 | Imágenes | api: detector-duplicidad/api:0.4 (healthy), interfaz: detector-duplicidad/interfaz:0.1 (healthy) |
 | Versión del prompt | rag_v2 |
