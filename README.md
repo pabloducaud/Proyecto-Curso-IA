@@ -146,7 +146,7 @@ Cada componente de la cadena tiene sus propias pruebas en `tests/parciales/`, qu
 - `docs/pruebas_parciales.md` es el plan: una fila por componente, con su defecto de prueba y si se detectó.
 - `python verificar_defectos.py ARCHIVO "TEXTO_ACTUAL" "TEXTO_NUEVO" PRUEBA` introduce un defecto en una copia del proyecto y dice si la prueba lo ve. No modifica tu código.
 - `python verificar_parciales.py` comprueba el plan, las pruebas y su aislamiento (5 de 5).
-- `python diagnostico.py "mi pregunta"` ejecuta la cadena un paso a la vez y muestra lo que cada componente le entrega al siguiente.
+- `python diagnostico.py "mi pregunta"` ejecuta la cadena un paso a la vez y muestra lo que cada componente le entrega al siguiente. Con `--fragmentos` imprime además cada fragmento recuperado (fuente y texto), y con `--real` muestra los fragmentos del índice Chroma con su relevancia y si pasan el umbral (necesita la clave en `.env`; hace una llamada de embedding).
 
 ## Ejecución de extremo a extremo
 
@@ -213,6 +213,12 @@ python medir_latencia.py --comprobar
 
 - `python verificar_logs.py` envía las diez consultas de prueba, una bloqueada y un análisis, y revisa el archivo que dejan (6 de 6): una línea por petición, todos los campos, ninguna pregunta ni respuesta completas, tokens y costo válidos, y 0 tokens en la consulta bloqueada.
 - `docs/medicion_latencia.md` guarda la medición de RNF-01 con Gemini: 10 consultas, de las que se piden al menos 9 por debajo de 8 segundos. Se repite con `python medir_latencia.py --real --escribir`, que gasta cerca de 9 llamadas al modelo y necesita la clave. `python medir_latencia.py --comprobar` solo revisa que el documento sea coherente y cumpla; sin `--real` el comando usa el motor simulado y solo prueba la herramienta.
+Una línea del registro, tomada de una consulta con el motor simulado (se ve que no trae el texto de la pregunta):
+
+```json
+{"fecha": "2026-12-19T00:12:42Z", "operacion": "consulta", "estado": "ok", "motor": "simulado", "version_prompt": "rag_v2", "longitud_pregunta": 58, "huella_pregunta": "8e5a4dfedf37", "fragmentos": 1, "fuentes": 1, "latencia_ms": {"validar": 0.03, "buscar": 0.03, "filtrar": 0.06, "prompt": 41.3, "generar": 0.14, "comprobar": 0.15, "empaquetar": 0.06, "total": 43.02}, "tokens_entrada": 273, "tokens_salida": 44, "tokens_estimados": true, "costo_usd": 0.0}
+```
+
 - Con el motor simulado los tokens son una estimación (4 caracteres por token) y el costo es cero. Con el real, los tokens son los que informa la API y el costo cubre la generación, no el embedding de la pregunta.
 ## Matriz de Pruebas
 
@@ -300,7 +306,7 @@ Quien solo quiere levantar la solución con Docker no necesita instalar ninguno:
 ## Gobernanza y seguridad
 
 - **Secretos:** la clave llega al contenedor solo por variable de entorno al arrancar; nunca se copia a la imagen ni al repositorio. `python buscar_secretos.py detector-duplicidad/api:0.4` lo comprueba también dentro de la imagen.
-- **Logs:** `logs/consultas.jsonl` guarda cada petición del servicio sin el texto de las preguntas ni de las respuestas (decisión D-09). `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta.
+- **Logs:** `logs/consultas.jsonl` guarda cada petición del servicio sin el texto de las preguntas ni de las respuestas (decisión D-09). `rag_logs.jsonl` y `trazas_agente.jsonl` guardan solo longitudes, huellas (hash), ids de fragmento y fuentes; nunca el texto de la pregunta, de los documentos ni de la respuesta. La excepción es `registro_latencia_costo_rag.jsonl`, una medición del Gate 2 con cuatro preguntas de prueba ficticias escritas en el archivo; no contiene datos reales.
 - **Inyección de prompt:** tres capas. Primera, roles separados: la instrucción fija va en el mensaje `system` y la pregunta con el contexto en el mensaje `human` (`servicio/prompts.py`). Segunda, el contexto va delimitado entre `<contexto>` y `</contexto>` y se declara como dato. Tercera, un filtro de patrones sospechosos sobre la pregunta y sobre los fragmentos recuperados (`servicio/seguridad.py`, con los patrones de `src/logging_rag.py` más reglas propias medidas con `ataques.py`). Una pregunta bloqueada responde 400 con el código `consulta_bloqueada`, y el escenario E-13 lo comprueba de extremo a extremo. Después del modelo, la salida se limpia (instrucciones internas y claves) y se comprueba que se apoya en los fragmentos (`servicio/fundamentacion.py`).
 - **Errores:** todos salen con la misma forma (`codigo`, `mensaje` y, si aplica, `campos`), sin repetir lo que envió la persona y sin detalles internos.
 - **Supervisión humana y matriz de riesgos:** `src/grafo_supervision.py` y `docs/matriz_riesgos.md` (la del Módulo 2 sigue en `docs/matriz_riesgos_modulo2.md`).

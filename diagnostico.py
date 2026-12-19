@@ -1,10 +1,15 @@
 # Ejecuto mi cadena un paso a la vez y muestro la forma de lo que un componente le entrega al siguiente.
 # Si un paso falla, me detengo y digo cual. Sirve para encontrar donde no calzan dos componentes.
 # Uso (desde la raiz, sin Docker ni clave):  python diagnostico.py "mi pregunta"
+#   python diagnostico.py --fragmentos "mi pregunta"   ademas muestra cada fragmento recuperado (fuente y texto)
+#   python diagnostico.py --real "mi pregunta"          muestra los fragmentos del indice Chroma con su relevancia;
+#                                                       necesita la clave en .env (una llamada de embedding)
 import sys
 
 from servicio import cadena
 from servicio.seguridad import filtrar_fragmentos, validar_pregunta
+
+PREGUNTA_POR_OMISION = "¿Dar paracetamol dos veces en el día es un cobro duplicado?"
 
 
 def forma(valor):
@@ -29,15 +34,44 @@ def paso(nombre, funcion, *args):
     return resultado
 
 
-def main(pregunta):
+def mostrar_fragmentos(fragmentos):
+    """Imprimo cada fragmento recuperado con su fuente y su texto, para ver que llega al modelo."""
+    for i, f in enumerate(fragmentos, start=1):
+        print(f"      [{i}] {f['fuente']}: {f['texto']}")
+
+
+def mostrar_indice_real(pregunta):
+    """Busco en el indice Chroma real y muestro cada fragmento con su relevancia y si pasa el umbral."""
+    from servicio import logica
+
+    buscador, _ = logica._obtener_motor_real()
+    encontrados = buscador.vectorstore.similarity_search_with_relevance_scores(pregunta, k=buscador.k)
+    print(f"busqueda en el indice real (umbral {buscador.umbral}):")
+    for i, (doc, relevancia) in enumerate(encontrados, start=1):
+        marca = "pasa" if relevancia >= buscador.umbral else "queda fuera"
+        fuente = doc.metadata.get("fuente", "desconocida")
+        print(f"      [{i}] {fuente} relevancia {relevancia:.2f} ({marca}): {doc.page_content}")
+
+
+def main(pregunta, fragmentos=False, real=False):
     buscador, modelo = cadena.BuscadorSimulado(), cadena.ModeloSimulado()
     paso("validar_pregunta", validar_pregunta, pregunta)
-    fragmentos = paso("buscar", buscador.buscar, pregunta)
-    limpios, _ = paso("filtrar_fragmentos", filtrar_fragmentos, fragmentos)
+    if real:
+        mostrar_indice_real(pregunta)
+        print("(los pasos que siguen usan el motor simulado: solo la busqueda de arriba es del indice real)")
+    encontrados = paso("buscar", buscador.buscar, pregunta)
+    if fragmentos or real:
+        mostrar_fragmentos(encontrados)
+    limpios, _ = paso("filtrar_fragmentos", filtrar_fragmentos, encontrados)
     prompt = paso("construir_prompt", cadena.construir_prompt, pregunta, limpios)
     texto = paso("generar", modelo.generar, prompt)
     paso("empaquetar", cadena.empaquetar, texto, limpios)
 
 
 if __name__ == "__main__":
-    main(" ".join(sys.argv[1:]) or "¿Dar paracetamol dos veces en el día es un cobro duplicado?")
+    argumentos = [a for a in sys.argv[1:] if a not in ("--fragmentos", "--real")]
+    main(
+        " ".join(argumentos) or PREGUNTA_POR_OMISION,
+        fragmentos="--fragmentos" in sys.argv,
+        real="--real" in sys.argv,
+    )

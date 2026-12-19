@@ -10,7 +10,7 @@ En una clínica privada en Chile, el equipo de auditoría revisa a mano unas 40 
 
 ## 2. Arquitectura (1 min)
 
-Es una API hecha con FastAPI, en un contenedor Docker, y aparte una pantalla web sencilla que solo habla con la API (D-06). Cuando llega una pregunta, pasa por cuatro pasos: primero se rechazan las órdenes hostiles; después se buscan las reglas relacionadas, con un mínimo de relevancia para no citar cosas ajenas (D-02); luego el modelo redacta; y al final compruebo que no haya cifras ni documentos que las reglas no respalden (D-05). Hay dos motores: uno real, con Chroma y Gemini, y otro simulado para probar sin red ni costo (D-01). El análisis de cuentas no usa modelo, aplica las reglas directamente (D-03). Tiene 328 pruebas, y cada consulta queda anotada sin guardar su texto (D-09).
+Es una API hecha con FastAPI, en un contenedor Docker, y aparte una pantalla web sencilla que solo habla con la API (D-06). Cuando llega una pregunta, pasa por cuatro pasos: primero se rechazan las órdenes hostiles; después se buscan las reglas relacionadas, con un mínimo de relevancia para no citar cosas ajenas (D-02); luego el modelo redacta; y al final compruebo que no haya cifras ni documentos que las reglas no respalden (D-05). Hay dos motores: uno real, con Chroma y Gemini, y otro simulado para probar sin red ni costo (D-01). El análisis de cuentas no usa modelo, aplica las reglas directamente (D-03). Tiene 331 pruebas, y cada consulta queda anotada sin guardar su texto (D-09).
 
 ## 3. Riesgos y límites (1 min)
 
