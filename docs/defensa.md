@@ -6,7 +6,7 @@ Duración total: 5 minutos, más las preguntas. La demo se realiza, no se lee es
 
 ## 1. Problema (0.5 min)
 
-> En pantalla: VS Code con el proyecto abierto y los contenedores detenidos. En la terminal activo el entorno con `.\venv\Scripts\Activate.ps1` y ejecuto `python -m pytest -q`, que termina con "364 passed" mientras hablo.
+> En pantalla: VS Code con el proyecto abierto en el README, con la terminal ya en la carpeta del proyecto.
 
 En la clínica donde trabajo, auditoría revisa a mano unas 40 cuentas médicas al día, cerca de 20 minutos cada una, buscando prestaciones cobradas dos veces. Las aseguradoras devuelven una de cada diez cuentas por eso. Hice un servicio que muestra los posibles duplicados con su riesgo y su regla, y que responde dudas sobre esas reglas sin inventar. Usé datos ficticios.
 
