@@ -118,10 +118,18 @@ RIESGOS = [
         "riesgo": "Texto de las preguntas en los registros",
         "probabilidad": 3,
         "impacto": 5,
-        "mitigacion": "Solo se registran codigos de regla y conteos, nunca el texto de la pregunta ni de la respuesta",
+        "mitigacion": (
+            "El registro de consultas guarda la pregunta porque R12 lo exige (D-09), con las claves ocultas; nunca la "
+            "respuesta ni los nombres de prestaciones. El registro del servidor solo anota codigos y conteos. Los datos "
+            "son ficticios y logs/ queda fuera de git y de la imagen"
+        ),
         "evidencia": ["fuga:F-01", "fuga:F-04", "comando:python -m verificacion.verificar_logs"],
         "estado": "verificada",
-        "residual": {"probabilidad": 1, "impacto": 5},
+        "residual": {"probabilidad": 2, "impacto": 5},
+        "supervision": (
+            "En la revision semanal se mira que logs/ no tenga datos reales; antes de usar datos reales de pacientes "
+            "se vuelve a guardar solo la huella de la pregunta"
+        ),
     },
     {
         "id": "R-08",

@@ -10,7 +10,7 @@ import time
 
 from servicio import analisis, cadena, config, registro
 from servicio.prompts import VERSION_PROMPT
-from servicio.seguridad import IntentoDeInyeccionError, validar_pregunta
+from servicio.seguridad import IntentoDeInyeccionError, limpiar_salida, validar_pregunta
 
 logger = logging.getLogger("servicio")
 MODELO = os.getenv("MODELO_CHAT", "gemini-3.6-flash")
@@ -62,8 +62,28 @@ def precalentar():
         logger.warning("no se pudo precalentar el motor real: %s", type(error).__name__)
 
 
+def _pregunta_para_registro(pregunta):
+    """La pregunta tal como llego, salvo lo que tenga forma de clave: eso no debe quedar en ningun archivo."""
+    return limpiar_salida(pregunta)
+
+
+def _registrar_bloqueada(pregunta, reglas):
+    """Dejo en logs/bloqueadas.jsonl el ataque completo, para que una persona revise que se intento (D-10)."""
+    registro.escribir(
+        {
+            "fecha": registro.ahora(),
+            "operacion": "consulta",
+            "estado": "bloqueada",
+            "motor": motor_activo(),
+            "reglas": reglas,
+            "pregunta": _pregunta_para_registro(pregunta),
+        },
+        registro.ruta_de_bloqueadas(),
+    )
+
+
 def _registrar_consulta(pregunta, estado, medidas, inicio, fuentes):
-    """Dejo en logs/consultas.jsonl una linea de esta consulta. No guardo el texto: solo su longitud y su huella."""
+    """Dejo en logs/consultas.jsonl una linea de esta consulta, con su pregunta (D-09). Nunca guardo la respuesta."""
     etapas = dict(medidas.get("etapas_ms", {}))
     etapas["total"] = round((time.perf_counter() - inicio) * 1000, 2)
     tokens = medidas.get("tokens", {"entrada": 0, "salida": 0, "estimados": False})
@@ -75,6 +95,7 @@ def _registrar_consulta(pregunta, estado, medidas, inicio, fuentes):
         {
             "fecha": registro.ahora(),
             "operacion": "consulta",
+            "pregunta": _pregunta_para_registro(pregunta),
             "estado": estado,
             "motor": motor_activo(),
             "version_prompt": VERSION_PROMPT,
@@ -135,8 +156,9 @@ def responder(pregunta):
             texto, lista = cadena.ejecutar(pregunta, buscador, modelo, medidas)
         estado, fuentes = medidas.get("resultado", "ok"), len(lista)
         return texto, lista
-    except IntentoDeInyeccionError:
+    except IntentoDeInyeccionError as ataque:
         estado = "bloqueada"
+        _registrar_bloqueada(pregunta, ataque.reglas)
         raise
     except config.ConfiguracionIncompleta:
         estado = "configuracion_incompleta"

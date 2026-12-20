@@ -14,7 +14,7 @@ El equipo de auditoría Cierre de cuentas de una clínica privada en Chile revis
 - RF-07: El servicio consulta el sistema de cuentas real de la clínica.
 ### Requerimientos no funcionales
 - RNF-01: El endpoint de consulta responde en menos de 8 segundos en al menos 9 de cada 10 consultas de prueba.
-- RNF-02: En los registros de las 10 consultas de prueba, ninguna línea contiene el texto completo de la pregunta ni de la respuesta; cada línea trae fecha, latencia por etapa, tokens de entrada y salida, y costo estimado.
+- RNF-02: En los registros de las 10 consultas de prueba, cada línea trae fecha, pregunta, latencia por etapa, tokens de entrada y salida, y costo estimado (R12 del curso); ninguna línea contiene el texto de la respuesta ni algo con forma de clave, y los registros quedan fuera del repositorio y de la imagen.
 - RNF-03: El servicio levanta desde cero con un solo comando de Docker, siguiendo el README, en menos de 10 minutos.
 - RNF-04: Al menos 12 de las 13 preguntas respondibles del conjunto de evaluación devuelven en primer lugar el documento de reglas correcto.
 ### Alcance
@@ -40,7 +40,7 @@ Diagrama: docs/diagrama_arquitectura_Gate3_PD.png
 - CA-06 (RF-04): Al enviar una cuenta de 3 prestaciones distintas sin repeticiones, la lista de hallazgos va vacía.
 - CA-07 (RF-01): Al enviar una pregunta de 1 solo carácter, el servicio responde 422 con el código "entrada_invalida" y sigue respondiendo a la consulta siguiente.
 - CA-08 (RNF-01): En las 10 consultas de prueba, al menos 9 responden en menos de 8 segundos.
-- CA-09 (RNF-02): Tras ejecutar las 10 consultas de prueba, ninguna línea de logs/ contiene el texto completo de una pregunta, y todas traen fecha, latencia por etapa, tokens y costo.
+- CA-09 (RNF-02): Tras ejecutar las 10 consultas de prueba, cada consulta de logs/consultas.jsonl trae su pregunta, fecha, latencia por etapa, tokens y costo, ninguna línea contiene el texto de una respuesta, y la consulta bloqueada aparece además en logs/bloqueadas.jsonl.
 - CA-10 (RNF-03): Siguiendo solo el README en un equipo limpio, "docker compose up" deja /salud respondiendo 200 a los 10 minutos o antes desde el inicio.
 - CA-11 (RNF-04): En el conjunto de evaluación, al menos 12 de las 13 preguntas respondibles devuelven como primera fuente el documento correcto.
 

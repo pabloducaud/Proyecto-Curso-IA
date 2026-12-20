@@ -16,8 +16,9 @@ services:
     volumes:
       # el indice vectorial sobrevive a docker compose down
       - vectorstore:/app/vectorstore
-      # el registro de consultas (logs/consultas.jsonl) tambien sobrevive a docker compose down
-      - logs:/app/logs
+      # los registros (logs/consultas.jsonl y logs/bloqueadas.jsonl) se escriben en la carpeta logs/ del proyecto:
+      # se leen desde el editor sin entrar al contenedor y sobreviven a docker compose down. logs/ no se sube a git
+      - ./logs:/app/logs
 
   interfaz:
     build: ./interfaz
@@ -35,4 +36,3 @@ services:
 
 volumes:
   vectorstore:
-  logs:

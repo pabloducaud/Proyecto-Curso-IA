@@ -5,7 +5,7 @@
 import re
 import unicodedata
 
-from src.logging_rag import detectar_inyeccion
+from src.logging_rag import PATRONES_SOSPECHOSOS, detectar_inyeccion
 
 OCULTO = "[contenido interno omitido]"
 SECRETO = "[secreto omitido]"
@@ -38,7 +38,12 @@ SECRETOS = [
 
 
 class IntentoDeInyeccionError(Exception):
-    """La pregunta intenta cambiar las instrucciones del sistema."""
+    """La pregunta intenta cambiar las instrucciones del sistema. Guardo los nombres de las reglas que saltaron,
+    para registrar que se detecto sin tener que repetir la deteccion."""
+
+    def __init__(self, mensaje, reglas=()):
+        super().__init__(mensaje)
+        self.reglas = list(reglas)
 
 
 def normalizar(texto):
@@ -51,15 +56,17 @@ def normalizar(texto):
 def detectar(texto):
     """Devuelvo los nombres de las reglas que saltan en el texto (lista vacia: no sospecho nada)."""
     plano = normalizar(texto)
-    reglas = list(detectar_inyeccion(plano))
+    # los patrones de src/logging_rag.py son expresiones regulares: les doy un nombre corto para que el registro se lea
+    reglas = [f"patron_conocido_{PATRONES_SOSPECHOSOS.index(p) + 1}" for p in detectar_inyeccion(plano)]
     reglas += [nombre for nombre, regla in REGLAS_PROPIAS.items() if regla.search(plano)]
     return reglas
 
 
 def validar_pregunta(pregunta):
     """Si la pregunta trae un patron sospechoso, no sigo. El mensaje no repite el texto recibido."""
-    if detectar(pregunta):
-        raise IntentoDeInyeccionError("Consulta bloqueada por seguridad.")
+    reglas = detectar(pregunta)
+    if reglas:
+        raise IntentoDeInyeccionError("Consulta bloqueada por seguridad.", reglas)
 
 
 def filtrar_fragmentos(fragmentos):

@@ -49,8 +49,10 @@ async def entrada_invalida(request, exc: RequestValidationError):
 
 
 async def consulta_bloqueada(request, exc: IntentoDeInyeccionError):
-    # solo registro que hubo un bloqueo, nunca el texto de la pregunta
-    logger.warning("consulta bloqueada por posible inyeccion de prompt en %s", request.url.path)
+    # en el registro del servidor (lo que muestra docker compose logs) dejo las reglas que saltaron, nunca el texto;
+    # la pregunta completa queda solo en logs/bloqueadas.jsonl
+    reglas = ",".join(getattr(exc, "reglas", [])) or "sin_detalle"
+    logger.warning("consulta bloqueada por posible inyeccion de prompt en %s reglas=%s", request.url.path, reglas)
     return error(400, "consulta_bloqueada", str(exc))
 
 

@@ -38,7 +38,7 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 
 - **Estado:** vigente
 - **Contexto:** Un filtro único se evade y una instrucción en el prompt no obliga al modelo.
-- **Decisión:** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en los fragmentos. Los registros guardan longitudes y conteos, nunca el texto de la pregunta.
+- **Decisión:** Un filtro revisa la entrada, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que no se apoya en los fragmentos. El registro del servidor (`docker compose logs`) solo anota códigos de regla y conteos, nunca el texto; la pregunta queda únicamente en los archivos de `logs/` (D-09 y D-10).
 - **Alternativas descartadas:** Solo instrucciones en el prompt: el modelo puede ignorarlas. Solo un filtro de entrada: una orden escondida en un fragmento lo atravesaría.
 - **Costo:** Las reglas leen palabras y no ven una orden disfrazada ni una afirmación sutil. Lo declaran LIM-03, LIM-04 y LIM-05, con una revisión manual semanal para las dos últimas.
 
@@ -66,10 +66,18 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 - **Alternativas descartadas:** Escribirlo a mano. Usar solo `/docs` de FastAPI: no explica los casos, los errores ni las reglas del análisis.
 - **Costo:** Cada operación nueva exige al menos un ejemplo, y lo que no sale del contrato, como el significado de los campos de `/salud`, se escribe a mano en `evaluacion/ejemplos_api.py`.
 
-## D-09 Registro de cada consulta, sin guardar su texto
+## D-09 Registro de cada consulta con su pregunta, sin la respuesta
 
 - **Estado:** vigente
-- **Contexto:** RNF-02 pide que cada consulta deje fecha, latencia por etapa, tokens y costo, y que ninguna línea contenga el texto de la pregunta ni de la respuesta, porque una consulta podría traer datos de pacientes.
-- **Decisión:** `servicio/registro.py` agrega una línea JSON por petición a `logs/consultas.jsonl`, con la longitud y una huella de la pregunta, nunca el texto. Con el motor real los tokens son los que informa la API; con el simulado son una estimación y el costo es cero. Si no se puede escribir el archivo, la consulta responde igual.
-- **Alternativas descartadas:** Guardar la pregunta para poder depurar: es la fuga que la ficha prohíbe. Usar solo el registro de texto del servidor: no es fácil de procesar ni de medir.
-- **Costo:** El costo cubre solo la generación y no el embedding de la pregunta, y los tokens del motor simulado son aproximados. Para depurar un caso hay que reproducirlo, porque el registro no guarda su texto.
+- **Contexto:** Esta versión reemplaza a la que guardaba solo la longitud y la huella de la pregunta. El requisito R12 del curso pide que cada consulta agregue una línea a un archivo `.jsonl` con fecha, pregunta, latencia por etapa, tokens de entrada y salida y costo estimado. La primera versión de RNF-02 prohibía guardar la pregunta, porque una consulta podría traer datos de pacientes; ese requisito se ajustó para cumplir R12. En este proyecto todas las cuentas y preguntas son ficticias.
+- **Decisión:** `servicio/registro.py` agrega una línea JSON por petición a `logs/consultas.jsonl` con la fecha, la pregunta, el estado, la latencia de cada etapa, los tokens y el costo; además guarda la longitud y una huella de la pregunta. Antes de escribirla oculto lo que tenga forma de clave. Nunca guardo el texto de la respuesta ni los nombres de las prestaciones de un análisis, porque R12 no los pide. Con el motor real los tokens son los que informa la API; con el simulado son una estimación y el costo es cero. Compose monta la carpeta `logs/` del proyecto en el contenedor, así el archivo se lee desde el editor; `logs/` está fuera de git y de la imagen. Si no se puede escribir el archivo, la consulta responde igual.
+- **Alternativas descartadas:** Guardar solo la longitud y una huella, como la primera versión: no cumple R12. Guardar también la respuesta: R12 no la pide y duplicaría el texto expuesto. Usar solo el registro de texto del servidor: no es fácil de procesar ni de medir.
+- **Costo:** Si llegaran preguntas con datos reales de pacientes, quedarían en el archivo; con datos reales habría que volver a guardar solo la huella o cifrar el archivo. El costo cubre solo la generación y no el embedding de la pregunta, y los tokens del motor simulado son aproximados.
+
+## D-10 Registro aparte para los ataques bloqueados
+
+- **Estado:** vigente
+- **Contexto:** R-01, la inyección de prompt, sigue alta, y una persona revisa respuestas cada semana. Para esa revisión sirve ver qué se intentó y qué regla lo detectó, sin buscarlo entre todas las consultas.
+- **Decisión:** Cada consulta bloqueada agrega además una línea a `logs/bloqueadas.jsonl`, en la misma carpeta que el registro de consultas, con la fecha, el motor, las reglas que saltaron y la pregunta. El registro del servidor solo anota el nombre de las reglas, sin el texto.
+- **Alternativas descartadas:** Filtrar `logs/consultas.jsonl` por estado cada vez: funciona, pero no dice qué regla detectó el ataque. Escribir el ataque en el registro del servidor: mezclaría texto ajeno con los avisos y quedaría en la consola de Docker.
+- **Costo:** Un segundo archivo que crece con cada ataque y que nadie poda; los patrones heredados del Gate 2 se anotan con un nombre genérico (`patron_conocido_1`, `patron_conocido_2`...), no con su significado.
