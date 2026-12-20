@@ -15,6 +15,13 @@ La solución está formada por dos servicios que se ejecutan con Docker Compose:
 - **api**: servicio FastAPI con las rutas anteriores, el índice vectorial Chroma y las 12 reglas del corpus.
 - **interfaz**: página web para analizar una cuenta (subiendo un archivo CSV) y hacer preguntas sobre las reglas; consulta a la API por la red interna de Compose.
 
+## Video demostrativo
+
+El video de la demostración está cargado en el proyecto, en [`video_demo/video_demo.mp4`](video_demo/video_demo.mp4) (47 MB). Muestra la solución levantada con Docker, una consulta de punta a punta, un ataque de prompt injection bloqueado y el registro de observabilidad.
+
+- Para verlo desde el proyecto se sugiere descargarlo, porque GitHub no siempre reproduce videos en el navegador.
+- También se puede ver en Google Drive [pinchando acá](https://drive.google.com/file/d/1VRriISp5CzdrpqdxJubSPDRw2ddrAnyV/view?usp=sharing).
+
 ## Revisión rápida con Docker
 
 Para probar la solución completa sin instalar Python. Cada paso se explica en detalle en las secciones siguientes.
