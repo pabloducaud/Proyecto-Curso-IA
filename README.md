@@ -15,6 +15,62 @@ La solución está formada por dos servicios que se ejecutan con Docker Compose:
 - **api**: servicio FastAPI con las rutas anteriores, el índice vectorial Chroma y las 12 reglas del corpus.
 - **interfaz**: página web para analizar una cuenta (subiendo un archivo CSV) y hacer preguntas sobre las reglas; consulta a la API por la red interna de Compose.
 
+## Revisión rápida con Docker
+
+Para probar la solución completa sin instalar Python. Cada paso se explica en detalle en las secciones siguientes.
+
+1. Clona el repositorio y entra en su carpeta:
+   ```
+   git clone https://github.com/pabloducaud/Proyecto-Curso-IA.git
+   cd Proyecto-Curso-IA
+   ```
+2. Crea tu archivo `.env` desde el ejemplo: en Windows PowerShell `Copy-Item .env.example .env`, y en macOS o Linux `cp .env.example .env`.
+3. Elige cómo responde el chat. Con Gemini, escribe tu propia clave en `GEMINI_API_KEY=` dentro de `.env`. Sin clave, cambia `MODO_SIMULADO=0` por `MODO_SIMULADO=1`; así responde menos preguntas (ver "Dos formas de responder"). El análisis de cuentas funciona igual en los dos casos.
+4. Con Docker Desktop abierto, levanta la solución con `docker compose up -d --build`. La primera vez tarda unos 2 minutos.
+5. Abre la interfaz en http://127.0.0.1:8080. Para apagarla, `docker compose down`.
+
+## Arquitectura y flujo de una consulta
+
+Docker Compose levanta dos contenedores. La interfaz es lo único que ve la persona; la API es la única que tiene la clave y habla con Gemini.
+
+```mermaid
+flowchart LR
+    U["Persona en el navegador"] -->|"http://127.0.0.1:8080"| I
+    subgraph C["Docker Compose"]
+        I["interfaz (FastAPI)<br/>página web, lee el CSV"]
+        A["api (FastAPI)<br/>/salud /consulta /analisis"]
+        V[("volumen vectorstore<br/>índice Chroma, 18 fragmentos")]
+        L[("volumen logs<br/>logs/consultas.jsonl")]
+        I -->|"red interna http://api:8000"| A
+        A --> V
+        A --> L
+    end
+    K[".env con la clave"] -.->|"variable de entorno"| A
+    A -->|"prompt con contexto"| G["Gemini API<br/>gemini-3.6-flash<br/>gemini-embedding-001"]
+    G -->|"texto generado"| A
+```
+
+Una pregunta recorre siete pasos en `servicio/cadena.py`. Los nombres de cada paso son los que aparecen en `latencia_ms` dentro del registro:
+
+```mermaid
+flowchart TD
+    P["Pregunta desde la interfaz o POST /consulta"] --> VA["validar: filtro contra inyección<br/>servicio/seguridad.py"]
+    VA -->|"orden hostil"| BL["400 consulta_bloqueada"]
+    VA --> BU["buscar: los 3 fragmentos más cercanos en Chroma<br/>con relevancia mínima de 0.5"]
+    BU --> FI["filtrar: descarta fragmentos con órdenes sospechosas"]
+    FI -->|"no queda ninguno"| NE["No encuentro esa información<br/>sin llamar al modelo"]
+    FI --> PR["prompt: instrucción de sistema y mensaje humano<br/>servicio/prompts.py"]
+    PR --> GE["generar: gemini-3.6-flash"]
+    GE --> CO["comprobar: cifras y documentos con respaldo,<br/>sin instrucciones internas ni claves"]
+    CO -->|"sin respaldo"| NE
+    CO --> EM["empaquetar: respuesta con sus fuentes"]
+    EM --> RG[("logs/consultas.jsonl<br/>fecha, estado, latencia, tokens y costo")]
+    BL --> RG
+    NE --> RG
+```
+
+El análisis de una cuenta (`POST /analisis`) no pasa por este flujo: aplica las reglas del corpus directamente, sin modelo (decisión D-03). La interfaz lee el CSV, valida cada línea y envía las prestaciones a la API.
+
 ## Requisitos
 
 - Docker con Compose. Comprueba con `docker compose version`, y que el motor esté en marcha con `docker ps`.
@@ -318,6 +374,21 @@ El detalle de cada una, con las alternativas descartadas y lo que cuesta, está 
 - **Dos archivos de dependencias (D-07).** La imagen de la API solo instala lo que el servicio usa, sin librerías de prueba. El costo es que quien trabaja en el equipo debe acordarse de instalar el archivo de desarrollo.
 - **Cada consulta se registra sin guardar su texto (D-09).** `logs/consultas.jsonl` guarda fecha, latencia por etapa, tokens y costo, con la longitud y una huella de la pregunta. El costo es que solo cubre la generación y que, para depurar un caso, hay que reproducirlo.
 - **La referencia de la API se genera y se comprueba (D-08).** `docs/api.md` sale de ejecutar ejemplos contra el servicio y un comando avisa si quedó viejo. El costo es que cada operación nueva exige al menos un ejemplo.
+
+### Modelos y fragmentos
+
+- **Modelo de chat `gemini-3.6-flash`.** Lo elegí comparando tres modelos con la misma pregunta de duplicidad, dos veces cada uno (`docs/decision-arquitectura.md`, con la evidencia en `docs/evidencia_evaluacion_modelos.txt`). Dio las respuestas más precisas, con 4.70 segundos de latencia promedio. `gemini-3.1-flash-lite` cuesta unas 27 veces menos, pero responde de forma más simple, y `gemini-3.8-flash` no respondió dentro de los 30 segundos de espera. El costo es que es el más caro de los dos que respondieron. Se cambia con `MODELO_CHAT`, sin tocar el código.
+- **Embeddings gemini-embedding-001** (`MODELO_EMBEDDINGS` en `src/rag_indexer.py`). Usa la misma clave de Gemini que el chat, así no hace falta otro proveedor ni otra credencial. No lo comparé con otros modelos de embeddings.
+- **Fragmentos de 400 caracteres con 60 de solape** (`CHUNK_SIZE` y `CHUNK_OVERLAP` en `src/rag_indexer.py`). Comparé cuatro formas de cortar el corpus con `python -m src.test_chunking`, sin llamar a ninguna API:
+
+  | Corte | Fragmentos | Cortados a mitad de idea |
+  |---|---|---|
+  | Fijo de 250 caracteres | 26 | 14 |
+  | Recursivo de 250 caracteres | 29 | 12 |
+  | Fijo de 400 caracteres | 18 | 6 |
+  | **Recursivo de 400 caracteres (el elegido)** | **18** | **1** |
+
+  El corte recursivo busca primero un salto de párrafo y después uno de línea antes de cortar, por eso deja casi todas las reglas completas. El solape de 60 caracteres repite el final de un fragmento al inicio del siguiente, para que la idea del borde no se pierda. Con 18 fragmentos, cada pregunta recupera los 3 más cercanos y el umbral de relevancia de la decisión D-02 descarta los ajenos.
 
 ## Limitaciones conocidas
 
