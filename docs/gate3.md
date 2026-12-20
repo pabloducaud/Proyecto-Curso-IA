@@ -1,6 +1,6 @@
 # Informe del Gate 3
 
-Fecha: 19-12-2026
+Fecha: 20-12-2026
 Modo: con Docker
 Huella de la evidencia: d55355bd5646
 Puntaje: 100.0 de 100 (umbral 60)
